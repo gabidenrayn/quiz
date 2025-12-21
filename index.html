@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Tests — 5 в 1</title>
+  <style>
+    :root {
+      --bg1: #1a2a6c;
+      --bg2: #b21f1f;
+      --bg3: #fdbb2d;
+      --card: rgba(255,255,255,0.92);
+      --text: #1f2d3d;
+      --muted: #5b6b7a;
+      --primary: #3498db;
+      --shadow: rgba(0,0,0,0.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 18px;
+    }
+    .shell {
+      width: min(1200px, 100%);
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 12px 35px var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      min-height: calc(100vh - 36px);
+    }
+    header {
+      padding: 18px 20px;
+      background: linear-gradient(to right, #2c3e50, #4a6491);
+      color: #fff;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.2px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.35);
+    }
+    header p {
+      margin: 6px 0 0 0;
+      opacity: 0.95;
+      color: #eaf2ff;
+      font-size: 0.98rem;
+    }
+    .nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 12px;
+      border-bottom: 1px solid rgba(0,0,0,0.10);
+      background: rgba(255,255,255,0.70);
+    }
+    .tab {
+      border: 1px solid rgba(0,0,0,0.12);
+      background: #f6f7f9;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all .2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .tab:hover {
+      border-color: var(--primary);
+      box-shadow: 0 6px 14px rgba(52,152,219,0.18);
+      transform: translateY(-1px);
+      background: #f1f9ff;
+    }
+    .tab.active {
+      background: #e3f2fd;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(52,152,219,0.28);
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+    .frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 520px;
+      background: rgba(255,255,255,0.55);
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: transparent;
+    }
+    .hint {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.85);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.10);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+    .hint kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: rgba(0,0,0,0.06);
+      border: 1px solid rgba(0,0,0,0.12);
+      border-bottom-width: 2px;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    @media (max-width: 720px) {
+      body { padding: 12px; }
+      header h1 { font-size: 1.35rem; }
+      .hint { display: none; }
+      .frame-wrap { min-height: 540px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <h1>Java Tests — 5 в 1</h1>
+      <p>Переключайся между тестами кнопками ниже — сами тесты оставлены как были.</p>
+    </header>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="frame-wrap">
+      <div class="hint">Быстро: <kbd>Ctrl</kbd> + <kbd>←</kbd>/<kbd>→</kbd></div>
+      <iframe id="frame" title="Тест"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const tests = [{"file": "JAVA1.html", "title": "Тест по Java - Глава 1"}, {"file": "JAVA2.html", "title": "Тест по Java - Глава 1 (Вариант 2)"}, {"file": "JAVA3.html", "title": "Тест по Java - Глава 1: Ловушки и Подвохи"}, {"file": "JAVA4.html", "title": "Тест по Java - Глава 1 (Подводные камни)"}, {"file": "JAVA5.html", "title": "Тест по Java - Глава 1: Ловушки и Подвохи"}];
+    const nav = document.getElementById('nav');
+    const frame = document.getElementById('frame');
+    let activeIndex = 0;
+
+    function setActive(idx) {
+      activeIndex = (idx + tests.length) % tests.length;
+      const test = tests[activeIndex];
+      [...nav.querySelectorAll('.tab')].forEach((el,i)=>el.classList.toggle('active', i===activeIndex));
+      frame.src = test.file;
+      document.title = 'Java Tests — ' + test.title;
+    }
+
+    tests.forEach((t, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab' + (i===0 ? ' active' : '');
+      btn.innerHTML = `<span class="dot"></span><span>${t.title}</span>`;
+      btn.addEventListener('click', () => setActive(i));
+      nav.appendChild(btn);
+    });
+
+    // горячие клавиши: Ctrl + стрелки
+    window.addEventListener('keydown', (e) => {
+      if (!e.ctrlKey) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setActive(activeIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setActive(activeIndex - 1);
+      }
+    });
+
+    // запуск
+    setActive(0);
+  </script>
+</body>
+</html>
