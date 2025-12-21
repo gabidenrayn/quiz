@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест по Java - Глава 1 (Подводные камни)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2c3e50, #8e44ad, #16a085);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .warning-banner {
+            background: linear-gradient(to right, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 8px 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        header {
+            background: linear-gradient(to right, #1a3a5f, #2c3e50);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+        
+        .subtitle {
+            font-style: italic;
+            opacity: 0.9;
+            margin-top: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .timer-container {
+            background: linear-gradient(to right, #c0392b, #e74c3c);
+            color: white;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            text-align: center;
+            border-radius: 5px;
+            margin: 15px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .timer-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #ff6b6b;
+            color: #2c3e50;
+            line-height: 1.7;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .instructions ul {
+            margin: 10px 0 10px 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .question-container {
+            padding: 20px;
+            margin: 15px;
+            border-radius: 10px;
+            background: #f9f9f9;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .question-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: #3498db;
+        }
+        
+        .question-container:hover {
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+            border-color: #3498db;
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            margin: 12px 0;
+            color: #2c3e50;
+            line-height: 1.6;
+            font-weight: 500;
+            white-space: pre-wrap;
+        }
+        
+        .options-container {
+            margin: 15px 0 20px 20px;
+        }
+        
+        .option {
+            margin: 10px 0;
+            padding: 12px 15px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: flex-start;
+            position: relative;
+        }
+        
+        .option:hover {
+            border-color: #3498db;
+            background: #f1f9ff;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            border-color: #3498db;
+            background: #e3f2fd;
+            box-shadow: 0 0 0 2px #3498db, 0 0 8px rgba(52, 152, 219, 0.4);
+        }
+        
+        .option.correct {
+            border-color: #2ecc71;
+            background: #e8f5e9;
+            animation: correctPulse 0.5s;
+        }
+        
+        .option.incorrect {
+            border-color: #e74c3c;
+            background: #ffebee;
+            position: relative;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes correctPulse {
+            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
+        
+        .option-letter {
+            display: inline-block;
+            width: 26px;
+            height: 26px;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 26px;
+            margin-right: 10px;
+            font-weight: bold;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+        
+        .option.correct .option-letter {
+            background: #2ecc71;
+        }
+        
+        .option.incorrect .option-letter {
+            background: #e74c3c;
+        }
+        
+        .option-text {
+            flex-grow: 1;
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+        
+        .trap-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 20px;
+            height: 20px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .correct-answer-indicator {
+            color: #27ae60;
+            font-weight: bold;
+            margin-top: 12px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 6px;
+            border-left: 4px solid #2ecc71;
+            display: none;
+            font-size: 1.05rem;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-left: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .difficulty-easy {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background: #3498db;
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .difficulty-very-hard {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .trap-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.5s;
+        }
+        
+        button:hover::after {
+            left: 100%;
+        }
+        
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
+        
+        .start-btn {
+            background: linear-gradient(to right, #28a745, #20c997);
+            color: white;
+        }
+        
+        .start-btn:hover {
+            background: linear-gradient(to right, #218639, #1ba87e);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, #007bff, #00d2ff);
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background: linear-gradient(to right, #0062cc, #00a8cc);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+        }
+        
+        .results-container {
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 25px 0;
+            background: linear-gradient(to right, #2c3e50, #7f8c8d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .score.passed {
+            background: linear-gradient(to right, #27ae60, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .score.failed {
+            background: linear-gradient(to right, #c0392b, #e74c3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .score.warning {
+            animation: pulseWarning 1.5s infinite;
+        }
+        
+        @keyframes pulseWarning {
+            0% { text-shadow: 0 0 5px rgba(231, 76, 60, 0.7); }
+            50% { text-shadow: 0 0 20px rgba(231, 76, 60, 1); }
+            100% { text-shadow: 0 0 5px rgba(231, 76, 60, 0.7); }
+        }
+        
+        .result-message {
+            font-size: 1.4rem;
+            margin: 20px 0;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        
+        .result-details {
+            margin: 25px 0;
+            text-align: left;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1.1rem;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            margin: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            border-radius: 6px;
+            transition: width 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: progressShine 2s infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .nav-tabs {
+            display: flex;
+            margin: 25px 0;
+            border-bottom: 3px solid #e0e0e0;
+        }
+        
+        .nav-tab {
+            padding: 12px 25px;
+            cursor: pointer;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            margin-right: 5px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab:hover {
+            background: #e9ecef;
+        }
+        
+        .nav-tab.active {
+            background: white;
+            border-bottom: 3px solid #3498db;
+            position: relative;
+            bottom: -2px;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .answer-detail {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .answer-detail:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            transform: translateX(5px);
+        }
+        
+        .answer-detail.correct {
+            border-left-color: #2ecc71;
+            background: #e8f5e9;
+        }
+        
+        .answer-detail.incorrect {
+            border-left-color: #e74c3c;
+            background: #ffebee;
+        }
+        
+        .user-answer {
+            color: #c0392b;
+            font-weight: bold;
+            margin: 8px 0;
+            padding: 5px 10px;
+            background: rgba(192, 57, 43, 0.1);
+            border-radius: 5px;
+            font-size: 1.05rem;
+        }
+        
+        .correct-answer {
+            color: #27ae60;
+            font-weight: bold;
+            margin: 8px 0;
+            padding: 5px 10px;
+            background: rgba(39, 174, 96, 0.1);
+            border-radius: 5px;
+            font-size: 1.05rem;
+        }
+        
+        .explanation {
+            margin-top: 12px;
+            color: #2c3e50;
+            font-style: italic;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border-left: 3px solid #3498db;
+            line-height: 1.6;
+            font-size: 1.05rem;
+        }
+        
+        .trap-explanation {
+            background: #fff8e1;
+            border-left-color: #ffc107;
+            border-left-width: 4px;
+            position: relative;
+        }
+        
+        .trap-explanation::before {
+            content: "Осторожно!";
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            background: #ff9800;
+            color: white;
+            padding: 0 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .trap-count {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-weight: bold;
+            margin-left: 8px;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        
+        .method-highlight {
+            background: linear-gradient(120deg, rgba(52, 152, 219, 0.2), rgba(46, 204, 113, 0.2));
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-text {
+                font-size: 1rem;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 300px;
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                width: 100%;
+                margin-bottom: 5px;
+                border-radius: 8px;
+                text-align: center;
+                font-size: 1rem;
+            }
+            
+            .nav-tab.active {
+                bottom: 0;
+            }
+            
+            .score {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="warning-banner">
+            ВНИМАНИЕ: Этот тест содержит множество подвохов и ловушек! Думайте критически!
+        </div>
+        
+        <header>
+            <h1>Тест по Java - Глава 1</h1>
+            <div class="subtitle">Подводные камни методов и ловушки языка</div>
+        </header>
+        
+        <div id="start-screen">
+            <div class="instructions">
+                <h2>Особые инструкции</h2>
+                <p>Этот тест содержит <span class="trap-count">40</span> вопросов с повышенной сложностью и специальными ловушками.</p>
+                <ul>
+                    <li>Внимательно читайте каждый вопрос - многие содержат скрытые подвохи</li>
+                    <li>Особое внимание уделено методам Java: перегрузке, переопределению, статическим методам</li>
+                    <li>Некоторые вопросы имеют несколько правильных ответов, но требуется выбрать только один</li>
+                    <li>Время теста - 50 минут. Управление временем критически важно!</li>
+                    <li>При завершении теста вы увидите подробный анализ каждого ответа с объяснением ловушек</li>
+                </ul>
+                <p style="font-weight: bold; color: #e74c3c; margin-top: 10px;">
+                    Запомните: в Java подводные камни часто скрыты в деталях, которые кажутся незначительными!
+                </p>
+            </div>
+            
+            <div class="controls">
+                <button class="start-btn" id="start-btn">Начать тест с ловушками</button>
+            </div>
+        </div>
+        
+        <div id="test-screen" class="hidden">
+            <div class="timer-container" id="timer">Время: 50:00</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            
+            <div id="questions-container"></div>
+            
+            <div class="controls">
+                <button class="submit-btn" id="submit-btn">Завершить тест</button>
+            </div>
+        </div>
+        
+        <div id="results-screen" class="hidden">
+            <div class="results-container">
+                <h2>Результаты с анализом ловушек</h2>
+                <div class="score" id="score-display">0/40</div>
+                <p class="result-message" id="result-message"></p>
+                
+                <div class="result-details">
+                    <div class="result-row">
+                        <span>Правильных ответов:</span>
+                        <span id="correct-count">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Поймано в ловушки:</span>
+                        <span id="trap-count" style="color: #e74c3c; font-weight: bold">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Успешно избег ловушек:</span>
+                        <span id="avoided-traps" style="color: #2ecc71; font-weight: bold">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Процент успеха:</span>
+                        <span id="success-rate">0%</span>
+                    </div>
+                </div>
+                
+                <div class="nav-tabs">
+                    <div class="nav-tab active" data-tab="details">Детальный анализ ответов</div>
+                    <div class="nav-tab" data-tab="summary">Статистика по ловушкам</div>
+                </div>
+                
+                <div id="details-tab" class="tab-content active">
+                    <h3>Анализ ваших ответов с раскрытием ловушек</h3>
+                    <div id="answers-details-container"></div>
+                </div>
+                
+                <div id="summary-tab" class="tab-content">
+                    <h3>Статистика по типам ловушек</h3>
+                    <div class="result-details">
+                        <div class="result-row">
+                            <span>Ловушки в статических методах:</span>
+                            <span id="static-traps">0/0</span>
+                        </div>
+                        <div class="result-row">
+                            <span>Ловушки в перегрузке методов:</span>
+                            <span id="overload-traps">0/0</span>
+                        </div>
+                        <div class="result-row">
+                            <span>Ловушки с возвращаемыми значениями:</span>
+                            <span id="return-traps">0/0</span>
+                        </div>
+                        <div class="result-row">
+                            <span>Ловушки со scope и видимостью:</span>
+                            <span id="scope-traps">0/0</span>
+                        </div>
+                        <div class="result-row">
+                            <span>Ловушки в интерфейсах:</span>
+                            <span id="interface-traps">0/0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="start-btn" id="restart-btn">Пройти тест ещё раз</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные теста с акцентом на методы и ловушках
+        const testQuestions = [
+            // Легкие вопросы с подвохами
+            {
+                id: 1,
+                difficulty: "easy",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass MethodTest {\n    void method() {\n        System.out.println(\"void\");\n    }\n    int method() {\n        System.out.println(\"int\");\n        return 1;\n    }\n    public static void main(String[] args) {\n        new MethodTest().method();\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "void",
+                    "int",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! В Java нельзя перегружать методы только по возвращаемому типу. Оба метода называются \"method\" и не имеют параметров, поэтому компилятор не сможет отличить их друг от друга. Это приведет к ошибке компиляции.",
+                trapExplanation: "Многие думают, что методы можно перегружать по возвращаемому типу. В Java это невозможно - компилятор ориентируется только на имена методов и типы параметров."
+            },
+            {
+                id: 2,
+                difficulty: "easy",
+                hasTrap: true,
+                trapType: "static-traps",
+                question: "Дан код:\nclass StaticTest {\n    static int x = 10;\n    static {\n        x = 20;\n    }\n    public static void main(String[] args) {\n        System.out.println(x);\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "10",
+                    "20",
+                    "0",
+                    "compilation fails"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Статический блок инициализации выполняется при загрузке класса, еще до вызова main(). Сначала x инициализируется значением 10, затем в статическом блоке меняется на 20. Поэтому в консоль будет выведено 20.",
+                trapExplanation: "Ловушка заключается в непонимании порядка инициализации статических полей. Многие считают, что main() выполняется первым, но на самом деле статические блоки выполняются при загрузке класса, что происходит раньше."
+            },
+            {
+                id: 3,
+                difficulty: "easy",
+                hasTrap: true,
+                trapType: "return-traps",
+                question: "Дан код:\npublic class ReturnTest {\n    public static void main(String[] args) {\n        System.out.println(test());\n    }\n    static int test() {\n        try {\n            return 1;\n        } finally {\n            return 2;\n        }\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "1",
+                    "2",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Блок finally всегда выполняется, даже если в try есть return. Если в finally также есть return, то он переопределяет возвращаемое значение из try. Поэтому будет выведено 2.",
+                trapExplanation: "Многие считают, что return в try \"побеждает\", но на самом деле return в finally имеет приоритет. Это опасная практика, которую следует избегать, так как она делает код непредсказуемым."
+            },
+            {
+                id: 4,
+                difficulty: "easy",
+                hasTrap: true,
+                trapType: "scope-traps",
+                question: "Дан код:\npublic class ScopeTest {\n    private int value = 10;\n    \n    void method() {\n        int value = 20;\n        System.out.println(value);\n        System.out.println(this.value);\n    }\n    \n    public static void main(String[] args) {\n        new ScopeTest().method();\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "10 10",
+                    "20 10",
+                    "20 20",
+                    "10 20"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "В методе method() объявляется локальная переменная value, которая скрывает поле класса value. Поэтому первый println выводит 20 (локальная переменная), а второй println с использованием this.value выводит 10 (поле класса).",
+                trapExplanation: "Ловушка в том, что имена локальных переменных и полей класса совпадают. Многие забывают, что локальные переменные имеют приоритет над полями класса, если нет явного указания this."
+            },
+            {
+                id: 5,
+                difficulty: "easy",
+                hasTrap: true,
+                trapType: "interface-traps",
+                question: "Дан код:\ninterface MyInterface {\n    default void method() {\n        System.out.println(\"Interface\");\n    }\n}\n\nclass MyClass implements MyInterface {\n    void method() {\n        System.out.println(\"Class\");\n    }\n}\n\npublic class Test {\n    public static void main(String[] args) {\n        MyInterface obj = new MyClass();\n        obj.method();\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "Interface",
+                    "Class",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! Метод method() в классе MyClass не переопределяет default-метод из интерфейса, потому что ему не хватает модификатора public. Default-методы в интерфейсах всегда public, поэтому для переопределения нужно также использовать public. Код не скомпилируется.",
+                trapExplanation: "Многие думают, что методы переопределяются по имени, но забывают про модификаторы доступа. В интерфейсах все методы по умолчанию public, поэтому для переопределения необходим тот же уровень доступа."
+            },
+
+            // Средние вопросы с подвохами
+            {
+                id: 6,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass OverloadTest {\n    void method(int x) {\n        System.out.println(\"int\");\n    }\n    void method(Integer x) {\n        System.out.println(\"Integer\");\n    }\n    public static void main(String[] args) {\n        OverloadTest test = new OverloadTest();\n        test.method(10);\n        test.method(new Integer(10));\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "int Integer",
+                    "Integer int",
+                    "int int",
+                    "compilation fails"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Java выбирает наиболее специфичный метод при перегрузке. Для литерала 10 компилятор выберет метод с параметром int (примитивный тип), а для объекта new Integer(10) - метод с параметром Integer (объектный тип).",
+                trapExplanation: "Ловушка возникает, когда разработчики не понимают приоритетов при выборе перегруженных методов. Примитивные типы имеют приоритет над объектными при точном совпадении."
+            },
+            {
+                id: 7,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "static-traps",
+                question: "Дан код:\nclass StaticMethodTest {\n    static void method() {\n        System.out.println(\"Static method\");\n    }\n    void method() {\n        System.out.println(\"Instance method\");\n    }\n    public static void main(String[] args) {\n        StaticMethodTest test = null;\n        test.method();\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "Static method",
+                    "Instance method",
+                    "NullPointerException",
+                    "compilation fails"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! Компилятор видит, что метод вызывается через ссылку test, которая имеет тип StaticMethodTest. Он выбирает нестатический метод method(), но поскольку test равен null, при вызове метода возникнет NullPointerException.",
+                trapExplanation: "Многие думают, что статический метод будет вызван, потому что он \"принадлежит классу\", но компилятор принимает решение на основе типа переменной, а не ее значения. Поскольку тип test - StaticMethodTest, компилятор выбирает нестатический метод."
+            },
+            {
+                id: 8,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "return-traps",
+                question: "Дан код:\npublic class FinallyTest {\n    public static void main(String[] args) {\n        System.out.println(test());\n    }\n    static int test() {\n        int x = 10;\n        try {\n            return x;\n        } finally {\n            x = 20;\n        }\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "10",
+                    "20",
+                    "0",
+                    "compilation fails"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "В Java значение для return вычисляется до выполнения finally. Когда выполняется return x, значение x (10) сохраняется как возвращаемое, затем выполняется finally, который меняет x на 20, но это не влияет на уже сохраненное возвращаемое значение.",
+                trapExplanation: "Это классическая ловушка! Многие думают, что изменение переменной в finally повлияет на возвращаемое значение, но на самом деле JVM сохраняет возвращаемое значение до выполнения finally."
+            },
+            {
+                id: 9,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass ParameterTest {\n    void method(String s) {\n        System.out.println(\"String\");\n    }\n    void method(Object o) {\n        System.out.println(\"Object\");\n    }\n    public static void main(String[] args) {\n        ParameterTest test = new ParameterTest();\n        test.method(null);\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "String",
+                    "Object",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Когда передается null, компилятор выбирает наиболее специфичный метод. String является подклассом Object, поэтому метод с параметром String считается более специфичным и будет выбран компилятором.",
+                trapExplanation: "Ловушка в том, что многие считают, что null не имеет типа и поэтому будет выбран метод с наиболее общим типом (Object). Но на самом деле компилятор всегда выбирает наиболее специфичный подходящий метод."
+            },
+            {
+                id: 10,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "interface-traps",
+                question: "Дан код:\ninterface Base {\n    default void print() {\n        System.out.println(\"Base\");\n    }\n}\n\ninterface Derived extends Base {\n    default void print() {\n        System.out.println(\"Derived\");\n    }\n}\n\nclass TestClass implements Base, Derived {\n    public static void main(String[] args) {\n        new TestClass().print();\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "Base",
+                    "Derived",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Когда класс реализует несколько интерфейсов с default-методами с одинаковыми именами и сигнатурами, Java выбирает метод из наиболее специфичного интерфейса. Поскольку Derived наследуется от Base, его метод считается более специфичным.",
+                trapExplanation: "Ловушка в том, что многие думают, что возникнет конфликт и компилятор потребует явной реализации метода. Однако Java имеет правила разрешения таких конфликтов, и в данном случае метод из Derived имеет приоритет."
+            },
+            {
+                id: 11,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "scope-traps",
+                question: "Дан код:\nclass VariableScope {\n    static int x = 10;\n    \n    static {\n        x = 20;\n    }\n    \n    static {\n        x = 30;\n    }\n    \n    public static void main(String[] args) {\n        System.out.println(x);\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "10",
+                    "20",
+                    "30",
+                    "0"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Статические блоки выполняются в порядке их объявления при загрузке класса. Сначала x = 10, затем в первом блоке x = 20, и наконец во втором блоке x = 30. Поэтому будет выведено 30.",
+                trapExplanation: "Ловушка заключается в непонимании порядка выполнения статических блоков. Многие думают, что последний объявленный блок выполняется первым, но на самом деле они выполняются в порядке объявления."
+            },
+            {
+                id: 12,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "static-traps",
+                question: "Дан код:\nclass StaticBlock {\n    static {\n        System.out.println(\"Static block 1\");\n    }\n    \n    static {\n        System.out.println(\"Static block 2\");\n    }\n    \n    { \n        System.out.println(\"Instance block\");\n    }\n    \n    public static void main(String[] args) {\n        new StaticBlock();\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "Static block 1\nStatic block 2\nInstance block",
+                    "Static block 2\nStatic block 1\nInstance block",
+                    "Instance block\nStatic block 1\nStatic block 2",
+                    "Static block 1\nInstance block\nStatic block 2"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Сначала выполняются все статические блоки в порядке объявления при загрузке класса, затем при создании объекта выполняется нестатический (instance) блок. Поэтому порядок вывода: Static block 1, Static block 2, Instance block.",
+                trapExplanation: "Многие путают порядок выполнения статических и нестатических блоков. Статические блоки выполняются только один раз при загрузке класса, а нестатические - при каждом создании объекта."
+            },
+            {
+                id: 13,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass MethodResolution {\n    void method(long x) {\n        System.out.println(\"long\");\n    }\n    void method(Integer x) {\n        System.out.println(\"Integer\");\n    }\n    public static void main(String[] args) {\n        MethodResolution test = new MethodResolution();\n        test.method(10);\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "long",
+                    "Integer",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "При выборе перегруженного метода компилятор сначала ищет точное совпадение по типу (int), но такого метода нет. Затем он рассматривает расширение типов (widening) - преобразование int в long, что предпочтительнее autoboxing (преобразования int в Integer). Поэтому будет вызван метод с параметром long.",
+                trapExplanation: "Ловушка в том, что многие думают, что autoboxing (преобразование примитивного типа в объектный) имеет приоритет над widening (расширением типа). Но на самом деле widening имеет более высокий приоритет в правилах разрешения перегрузки методов Java."
+            },
+            {
+                id: 14,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "interface-traps",
+                question: "Дан код:\ninterface A {\n    default void print() {\n        System.out.println(\"A\");\n    }\n}\n\ninterface B {\n    default void print() {\n        System.out.println(\"B\");\n    }\n}\n\nclass C implements A, B {\n    @Override\n    public void print() {\n        A.super.print();\n    }\n    \n    public static void main(String[] args) {\n        new C().print();\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "A",
+                    "B",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Класс C реализует два интерфейса с конфликтующими default-методами. Он должен явно переопределить метод print() и выбрать, какой метод вызывать с помощью синтаксиса Interface.super.method(). В данном случае вызывается A.super.print(), поэтому выводится \"A\".",
+                trapExplanation: "Ловушка возникает, когда разработчики забывают, что при конфликте default-методов класс должен явно их переопределить. Без переопределения код не скомпилируется, но здесь переопределение есть, и все работает корректно."
+            },
+            {
+                id: 15,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "return-traps",
+                question: "Дан код:\npublic class ExceptionTest {\n    public static void main(String[] args) {\n        try {\n            System.out.println(\"Before\");\n            throw new RuntimeException();\n        } finally {\n            System.out.println(\"Finally\");\n        }\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "Before\nFinally",
+                    "Before\nFinally\nException in thread \"main\" java.lang.RuntimeException",
+                    "Before\nException in thread \"main\" java.lang.RuntimeException",
+                    "compilation fails"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Блок finally всегда выполняется, даже при возникновении исключения. Сначала выводится \"Before\", затем генерируется исключение, но перед тем как исключение будет передано вверх по стеку вызовов, выполняется finally, выводящий \"Finally\". После этого исключение продолжает распространяться, и программа завершается с выводом стека исключений.",
+                trapExplanation: "Многие думают, что при возникновении исключения finally не выполняется, или что исключение в finally \"поглотит\" исключение из try. На самом деле finally выполняется всегда (если нет System.exit()), и если в finally нет return или нового исключения, оригинальное исключение продолжит распространяться."
+            },
+            {
+                id: 16,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "scope-traps",
+                question: "Дан код:\nclass ScopeChallenge {\n    int value = 10;\n    \n    void method() {\n        int value = 20;\n        {\n            int value = 30;\n            System.out.println(value);\n        }\n        System.out.println(value);\n    }\n    \n    public static void main(String[] args) {\n        new ScopeChallenge().method();\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "30\n20",
+                    "30\n30",
+                    "20\n20",
+                    "compilation fails"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "В Java можно создавать вложенные блоки с собственной областью видимости. Внутренний блок объявляет свою переменную value = 30, которая скрывает переменные из внешних областей. После выхода из внутреннего блока возвращается видимость переменной из внешнего блока (value = 20).",
+                trapExplanation: "Ловушка в том, что некоторые думают, что нельзя объявить переменную с тем же именем во вложенном блоке. Но в Java это разрешено, и переменная во вложенном блоке полностью скрывает переменные с тем же именем из внешних областей."
+            },
+            {
+                id: 17,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass AutoBoxingTest {\n    void method(int x, Integer y) {\n        System.out.println(\"int, Integer\");\n    }\n    void method(Integer x, int y) {\n        System.out.println(\"Integer, int\");\n    }\n    public static void main(String[] args) {\n        AutoBoxingTest test = new AutoBoxingTest();\n        test.method(10, 20);\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "int, Integer",
+                    "Integer, int",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! Компилятор не может однозначно выбрать между двумя методами. Оба метода требуют одного boxing и одного unboxing операции. Поскольку оба варианта равнозначны, компилятор выдает ошибку неоднозначности (ambiguous call).",
+                trapExplanation: "Многие думают, что один из методов будет выбран по какому-то правилу, но на самом деле Java не может разрешить эту неоднозначность и код не скомпилируется. Это важный нюанс при работе с autoboxing и перегрузкой методов."
+            },
+            {
+                id: 18,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "static-traps",
+                question: "Дан код:\nclass StaticInitialization {\n    static int x = getValue();\n    static int y = 10;\n    \n    static int getValue() {\n        return y;\n    }\n    \n    public static void main(String[] args) {\n        System.out.println(x);\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "0",
+                    "10",
+                    "null",
+                    "compilation fails"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "При инициализации статических полей они инициализируются в порядке объявления. Сначала x = getValue(), но в этот момент y еще не инициализирован и имеет значение по умолчанию для int (0). Поэтому getValue() возвращает 0, и x становится равным 0.",
+                trapExplanation: "Ловушка в том, что многие считают, что все статические поля инициализируются одновременно. На самом деле инициализация происходит последовательно в порядке объявления, и обращение к еще не инициализированному полю вернет значение по умолчанию."
+            },
+            {
+                id: 19,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "interface-traps",
+                question: "Дан код:\ninterface TestInterface {\n    static void print() {\n        System.out.println(\"Interface static\");\n    }\n    default void show() {\n        System.out.println(\"Interface default\");\n    }\n}\n\nclass TestClass implements TestInterface {\n    static void print() {\n        System.out.println(\"Class static\");\n    }\n    void show() {\n        System.out.println(\"Class\");\n    }\n    \n    public static void main(String[] args) {\n        TestInterface obj = new TestClass();\n        obj.print();\n        obj.show();\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "Interface static\nInterface default",
+                    "Class static\nClass",
+                    "Interface static\nClass",
+                    "compilation fails"
+                ],
+                correctAnswers: [3],
+                type: "single",
+                explanation: "Это ловушка! Статические методы в интерфейсах нельзя вызывать через ссылку на объект (obj.print()). Статические методы принадлежат классу или интерфейсу, а не экземпляру. Правильный вызов: TestInterface.print(). Поэтому код не скомпилируется.",
+                trapExplanation: "Многие путают статические и default-методы в интерфейсах. Статические методы нельзя переопределить в классах и нельзя вызывать через ссылки на объекты. Только default-методы можно вызывать через объекты и переопределять в реализующих классах."
+            },
+            {
+                id: 20,
+                difficulty: "medium",
+                hasTrap: true,
+                trapType: "return-traps",
+                question: "Дан код:\npublic class TryCatchFinally {\n    public static void main(String[] args) {\n        System.out.println(test());\n    }\n    static String test() {\n        try {\n            throw new Exception();\n        } catch (Exception e) {\n            return \"catch\";\n        } finally {\n            return \"finally\";\n        }\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "catch",
+                    "finally",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Если в finally есть return, он переопределяет любое возвращаемое значение из try или catch. Даже если в catch был return \"catch\", выполнение finally с return \"finally\" переопределит это значение.",
+                trapExplanation: "Это опасная практика, которую следует избегать. Многие думают, что return в catch \"победит\", но на самом деле return в finally всегда имеет приоритет и подавляет исключения, сгенерированные в try/catch."
+            },
+
+            // Сложные вопросы с подвохами
+            {
+                id: 21,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass ComplexOverload {\n    void method(Object o, int i) {\n        System.out.println(\"Object, int\");\n    }\n    void method(String s, long l) {\n        System.out.println(\"String, long\");\n    }\n    public static void main(String[] args) {\n        ComplexOverload test = new ComplexOverload();\n        test.method(\"text\", 10);\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "Object, int",
+                    "String, long",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Компилятор выбирает наиболее специфичный метод. Для первого параметра \"text\" точнее подходит String, чем Object. Для второго параметра 10 - точнее подходит long (через widening), чем int (прямое совпадение). Но поскольку первый параметр String более специфичен, чем Object, компилятор выбирает второй метод и преобразует 10 в long.",
+                trapExplanation: "Ловушка в том, что многие считают, что точное совпадение по типу (int) имеет приоритет над widening (long). Но при выборе между разными перегруженными методами Java сначала определяет, какой метод более специфичен по всем параметрам вместе, а только потом рассматривает преобразования типов."
+            },
+            {
+                id: 22,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "static-traps",
+                question: "Дан код:\nclass StaticVsInstance {\n    static int staticVar = 10;\n    int instanceVar = 20;\n    \n    static {\n        staticVar = 30;\n        // instanceVar = 40; // Это вызвало бы ошибку\n    }\n    \n    {\n        staticVar = 50;\n        instanceVar = 60;\n    }\n    \n    public static void main(String[] args) {\n        System.out.println(new StaticVsInstance().instanceVar);\n        System.out.println(staticVar);\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "20\n10",
+                    "60\n50",
+                    "60\n30",
+                    "compilation fails"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Статический блок выполняется при загрузке класса: staticVar становится 30. При создании объекта сначала выполняется нестатический блок: staticVar меняется на 50, instanceVar на 60. Поэтому выводится 60 (instanceVar) и 50 (staticVar).",
+                trapExplanation: "Ловушка в том, что многие думают, что нельзя изменять статические переменные в нестатических блоках. На самом деле это разрешено, так как статические переменные принадлежат классу, а не экземпляру, и доступны везде после их инициализации."
+            },
+            {
+                id: 23,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "interface-traps",
+                question: "Дан код:\ninterface A {\n    default void print() {\n        System.out.println(\"A\");\n    }\n}\n\ninterface B extends A {\n    @Override\n    default void print() {\n        System.out.println(\"B\");\n    }\n}\n\ninterface C extends A {\n    @Override\n    default void print() {\n        System.out.println(\"C\");\n    }\n}\n\nclass D implements B, C {\n    public static void main(String[] args) {\n        new D().print();\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "B",
+                    "C",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! Хотя B и C переопределяют default-метод из A, класс D реализует оба интерфейса, и компилятор не может однозначно определить, какой метод использовать, так как B и C имеют одинаковую специфичность. Поэтому код не скомпилируется, и D должен явно переопределить метод print().",
+                trapExplanation: "Многие думают, что поскольку B и C переопределяют метод из A, компилятор выберет один из них. Но на самом деле когда класс реализует несколько интерфейсов с конфликтующими методами одинаковой специфичности, требуется явное переопределение."
+            },
+            {
+                id: 24,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "return-traps",
+                question: "Дан код:\npublic class FinallyChallenge {\n    public static void main(String[] args) {\n        System.out.println(test());\n    }\n    static int test() {\n        int result = 1;\n        try {\n            return result;\n        } finally {\n            result = 2;\n        }\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "1",
+                    "2",
+                    "0",
+                    "compilation fails"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Как и в предыдущих вопросах о finally, значение для return вычисляется до выполнения finally. Когда выполняется return result, значение result (1) сохраняется как возвращаемое. Затем выполняется finally, который меняет result на 2, но это не влияет на уже сохраненное возвращаемое значение.",
+                trapExplanation: "Это повторение классической ловушки, но с другим контекстом. Многие уверены, что результат будет 2, но на самом деле JVM работает таким образом, что возвращаемое значение фиксируется до выполнения finally."
+            },
+            {
+                id: 25,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "scope-traps",
+                question: "Дан код:\nclass ShadowingTest {\n    String value = \"class\";\n    \n    void method(String value) {\n        String value2 = value;\n        {\n            String value = \"block\";\n            System.out.println(value);\n            System.out.println(this.value);\n            System.out.println(value2);\n        }\n    }\n    \n    public static void main(String[] args) {\n        new ShadowingTest().method(\"parameter\");\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "block\nclass\nparameter",
+                    "parameter\nclass\nparameter",
+                    "block\nparameter\nparameter",
+                    "compilation fails"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Во внутреннем блоке объявляется переменная value, которая скрывает параметр метода value. this.value обращается к полю класса. value2 ссылается на параметр метода, который не скрыт во внутреннем блоке. Поэтому выводится: block (локальная переменная блока), class (поле класса), parameter (параметр метода через value2).",
+                trapExplanation: "Ловушка в том, что имена переменных во вложенных областях могут быть одинаковыми, что создает запутанность. В данном случае параметр метода скрыт локальной переменной во внутреннем блоке, что может привести к ошибкам в реальном коде."
+            },
+            {
+                id: 26,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass VarargsTrap {\n    void method(int... nums) {\n        System.out.println(\"varargs\");\n    }\n    void method(int num, int... nums) {\n        System.out.println(\"int + varargs\");\n    }\n    public static void main(String[] args) {\n        VarargsTrap test = new VarargsTrap();\n        test.method(1);\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "varargs",
+                    "int + varargs",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! Оба метода подходят для вызова с одним аргументом: первый метод принимает один элемент в varargs-массиве, второй метод принимает один аргумент как int и пустой varargs-массив. Поскольку оба метода одинаково подходят, компилятор не может выбрать между ними и выдает ошибку неоднозначности.",
+                trapExplanation: "Многие думают, что компилятор выберет более специфичный метод (второй), но на самом деле при наличии varargs возникают нюансы в разрешении перегрузки. Когда оба метода одинаково подходят, возникает неоднозначность."
+            },
+            {
+                id: 27,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "static-traps",
+                question: "Дан код:\nclass StaticContext {\n    static int staticField = 10;\n    int instanceField = 20;\n    \n    static void staticMethod() {\n        // System.out.println(instanceField); // Ошибка компиляции\n        System.out.println(staticField);\n    }\n    \n    void instanceMethod() {\n        System.out.println(staticField);\n        System.out.println(instanceField);\n    }\n    \n    public static void main(String[] args) {\n        staticMethod();\n        // instanceMethod(); // Ошибка компиляции\n        new StaticContext().instanceMethod();\n    }\n}\nКакой принцип ООП нарушен в этом коде, если убрать комментарии с помеченных строк?",
+                options: [
+                    "Инкапсуляция",
+                    "Наследование",
+                    "Полиморфизм",
+                    "Абстракция"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Это ловушка! Убрав комментарии, мы получим ошибки компиляции, но вопрос о принципе ООП. В статическом методе нельзя напрямую обращаться к нестатическим полям, так как они принадлежат экземпляру. Это связано с инкапсуляцией - данные (поля) и методы, которые с ними работают, должны быть связаны в одном объекте.",
+                trapExplanation: "Ловушка в том, что многие думают, что это проблема полиморфизма или наследования. На самом деле проблема в инкапсуляции - статические методы не могут работать с состоянием объекта напрямую, нарушая связность данных и методов."
+            },
+            {
+                id: 28,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "interface-traps",
+                question: "Дан код:\ninterface Functional {\n    default void print() {\n        System.out.println(\"default\");\n    }\n    static void staticPrint() {\n        System.out.println(\"static\");\n    }\n    void abstractPrint();\n}\n\n@FunctionalInterface\ninterface TrueFunctional extends Functional {\n    void abstractPrint();\n}\n\npublic class Test {\n    public static void main(String[] args) {\n        TrueFunctional fn = () -> System.out.println(\"lambda\");\n        fn.print();\n        fn.abstractPrint();\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "default\nlambda",
+                    "lambda\ndefault",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! Аннотация @FunctionalInterface требует, чтобы интерфейс имел ровно один абстрактный метод. Интерфейс TrueFunctional наследует от Functional абстрактный метод abstractPrint() и также объявляет свой abstractPrint(), что эквивалентно перекрытию. Но он также наследует default-метод print(), поэтому у него есть два метода, и он не может быть помечен как @FunctionalInterface. Код не скомпилируется.",
+                trapExplanation: "Многие думают, что если два абстрактных метода имеют одинаковые имена и сигнатуры, они считаются одним методом. Но на самом деле даже при одинаковых сигнатурах, если методы объявлены в разных интерфейсах, это создает неоднозначность для @FunctionalInterface."
+            },
+            {
+                id: 29,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "return-traps",
+                question: "Дан код:\npublic class ExceptionInFinally {\n    public static void main(String[] args) {\n        try {\n            System.out.println(\"try\");\n            throw new RuntimeException(\"try exception\");\n        } finally {\n            System.out.println(\"finally\");\n            throw new RuntimeException(\"finally exception\");\n        }\n    }\n}\nЧто будет выведено в консоль и какое исключение будет выброшено?",
+                options: [
+                    "try\nfinally\nRuntimeException: try exception",
+                    "try\nfinally\nRuntimeException: finally exception",
+                    "try\nfinally\nоба исключения",
+                    "compilation fails"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Блок finally всегда выполняется. Если в finally выбрасывается исключение, оно подавляет исключение, выброшенное в try. Поэтому будет выведено \"try\" и \"finally\", а в конце будет выброшено только исключение из finally с сообщением \"finally exception\".",
+                trapExplanation: "Ловушка в том, что многие думают, что исключение из try будет выброшено вместе с исключением из finally. Но на самом деле Java не поддерживает множественные исключения в одном месте, и исключение из finally всегда подавляет исключение из try или catch."
+            },
+            {
+                id: 30,
+                difficulty: "hard",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass GenericOverload {\n    <T> void method(T t) {\n        System.out.println(\"Generic\");\n    }\n    void method(String s) {\n        System.out.println(\"String\");\n    }\n    public static void main(String[] args) {\n        GenericOverload test = new GenericOverload();\n        test.method(\"text\");\n        test.method(new Object());\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "Generic\nGeneric",
+                    "String\nGeneric",
+                    "String\nString",
+                    "Generic\nString"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Компилятор выбирает наиболее специфичный метод. Для строкового литерала \"text\" более специфичным является метод с параметром String, поэтому он выбирается вместо generic-метода. Для new Object() нет специфичного метода, поэтому выбирается generic-метод.",
+                trapExplanation: "Ловушка в том, что многие думают, что generic-методы всегда имеют приоритет или всегда выбираются последними. Но на самом деле компилятор сначала ищет точное совпадение по типу, и только если его нет, рассматривает generic-методы."
+            },
+
+            // Очень сложные вопросы с подвохами
+            {
+                id: 31,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "static-traps",
+                question: "Дан код:\nclass ComplexStatic {\n    static {\n        System.out.println(\"Static block 1: \" + var);\n    }\n    static int var = 10;\n    static {\n        System.out.println(\"Static block 2: \" + var);\n    }\n    public static void main(String[] args) {\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "Static block 1: 0\nStatic block 2: 10",
+                    "Static block 1: 10\nStatic block 2: 10",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! В статическом блоке нельзя обращаться к статическому полю, которое объявлено ниже в коде. Даже если поле будет инициализировано значением по умолчанию, компилятор не позволяет обращаться к полям до их объявления. Это нарушает правило forward referencing.",
+                trapExplanation: "Многие думают, что статические поля сначала инициализируются значениями по умолчанию, а потом уже в порядке объявления. Но на самом деле в Java запрещено forward referencing для статических полей - нельзя обращаться к полю до его объявления, даже в статических блоках."
+            },
+            {
+                id: 32,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass BoxingChallenge {\n    void method(Integer i) {\n        System.out.println(\"Integer\");\n    }\n    void method(long l) {\n        System.out.println(\"long\");\n    }\n    void method(Object o) {\n        System.out.println(\"Object\");\n    }\n    public static void main(String[] args) {\n        BoxingChallenge test = new BoxingChallenge();\n        test.method(10);\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "Integer",
+                    "long",
+                    "Object",
+                    "compilation fails"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "При выборе перегруженного метода компилятор сначала рассматривает widening (расширение типов), затем autoboxing, и наконец varargs. Для литерала 10 widening до long предпочтительнее autoboxing до Integer. Поэтому будет выбран метод с параметром long.",
+                trapExplanation: "Ловушка в том, что многие думают, что autoboxing (в Integer) имеет приоритет над widening (в long). Но на самом деле widening имеет более высокий приоритет в правилах разрешения перегрузки методов Java."
+            },
+            {
+                id: 33,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "interface-traps",
+                question: "Дан код:\ninterface Base {\n    void print();\n}\n\nabstract class Abstract implements Base {\n    public void print() {\n        System.out.println(\"Abstract\");\n    }\n}\n\nclass Concrete extends Abstract {\n    @Override\n    public void print() {\n        System.out.println(\"Concrete\");\n    }\n}\n\npublic class Test {\n    public static void main(String[] args) {\n        Base obj = new Concrete();\n        obj.print();\n        \n        Abstract obj2 = new Concrete();\n        obj2.print();\n        \n        Concrete obj3 = new Concrete();\n        obj3.print();\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "Concrete\nConcrete\nConcrete",
+                    "Abstract\nAbstract\nConcrete",
+                    "Concrete\nAbstract\nConcrete",
+                    "Abstract\nConcrete\nConcrete"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Это демонстрация полиморфизма. Несмотря на то, какого типа ссылка используется (Base, Abstract или Concrete), вызывается метод того класса, объект которого был создан (Concrete). Это основа динамического связывания в Java.",
+                trapExplanation: "Ловушка заключается в том, что многие думают, что тип ссылки определяет, какой метод будет вызван. Но на самом деле в Java используется динамическое связывание, и выбор метода происходит во время выполнения на основе реального типа объекта, а не типа ссылки."
+            },
+            {
+                id: 34,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "return-traps",
+                question: "Дан код:\npublic class TryCatchReturn {\n    public static void main(String[] args) {\n        System.out.println(test());\n    }\n    static int test() {\n        try {\n            return 1;\n        } catch (Exception e) {\n            return 2;\n        } finally {\n            try {\n                return 3;\n            } finally {\n                return 4;\n            }\n        }\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                ],
+                correctAnswers: [3],
+                type: "single",
+                explanation: "Это ловушка с вложенными finally! Правило простое: последний return в цепочке finally всегда определяет возвращаемое значение. Внешний finally содержит вложенный try-finally, и return 4 в самом внутреннем finally переопределяет все предыдущие return.",
+                trapExplanation: "Многие думают, что возвращаемое значение определяется первым return, который встречается, или самым внешним finally. Но на самом деле каждый следующий return в finally переопределяет предыдущее возвращаемое значение, и побеждает самый последний."
+            },
+            {
+                id: 35,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "scope-traps",
+                question: "Дан код:\nclass VariableInitialization {\n    int x = 10;\n    \n    {\n        x = 20;\n        int y = x;\n    }\n    \n    int z = y + 1;\n    \n    public static void main(String[] args) {\n        new VariableInitialization();\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "Работает без ошибок",
+                    "Ошибка компиляции из-за обращения к неинициализированному полю",
+                    "Ошибка компиляции из-за использования переменной y вне ее области видимости",
+                    "NullPointerException во время выполнения"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! Переменная y объявлена во вложенном блоке и не видна вне этого блока. В строке int z = y + 1; переменная y не существует в этой области видимости, поэтому возникает ошибка компиляции.",
+                trapExplanation: "Ловушка в том, что многие путают поля класса и локальные переменные в блоках. Поля класса видны во всем классе, но локальные переменные в блоках имеют ограниченную область видимости, которая заканчивается при выходе из блока."
+            },
+            {
+                id: 36,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass AmbiguousCall {\n    void method(Integer i) {\n        System.out.println(\"Integer\");\n    }\n    void method(long l) {\n        System.out.println(\"long\");\n    }\n    public static void main(String[] args) {\n        AmbiguousCall test = new AmbiguousCall();\n        test.method(null);\n    }\n}\nЧто будет результатом компиляции и выполнения?",
+                options: [
+                    "Integer",
+                    "long",
+                    "compilation fails",
+                    "NullPointerException"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Это ловушка! Для вызова с null компилятор не может выбрать между method(Integer) и method(long). Если бы был только method(Integer), null подошел бы (как отсутствие объекта). Если бы был только method(long), null не подошел бы (нельзя преобразовать null в примитивный тип). При наличии обоих вариантов возникает неоднозначность.",
+                trapExplanation: "Ловушка в том, что многие думают, что null всегда подходит для объектных типов, и поэтому будет выбран method(Integer). Но на самом деле наличие метода с примитивным типом создает неоднозначность, которую компилятор не может разрешить."
+            },
+            {
+                id: 37,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "static-traps",
+                question: "Дан код:\nclass StaticMethodOverride {\n    static void method() {\n        System.out.println(\"Parent static\");\n    }\n}\n\nclass Child extends StaticMethodOverride {\n    static void method() {\n        System.out.println(\"Child static\");\n    }\n    \n    public static void main(String[] args) {\n        StaticMethodOverride obj = new Child();\n        obj.method();\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "Parent static",
+                    "Child static",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Статические методы не могут быть переопределены в Java, только скрыты. Вызов статического метода определяется типом ссылки, а не реальным типом объекта. Поскольку тип ссылки obj - StaticMethodOverride, будет вызван метод этого класса.",
+                trapExplanation: "Это фундаментальное заблуждение многих разработчиков! Статические методы связываются на этапе компиляции на основе типа ссылки, а не динамически на основе типа объекта. Это не полиморфизм, и никакого переопределения здесь нет - просто скрытие метода родительского класса."
+            },
+            {
+                id: 38,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "interface-traps",
+                question: "Дан код:\ninterface A {\n    default void print() {\n        System.out.println(\"A\");\n    }\n}\n\ninterface B {\n    default void print() {\n        System.out.println(\"B\");\n    }\n}\n\nabstract class C {\n    public void print() {\n        System.out.println(\"C\");\n    }\n}\n\nclass D extends C implements A, B {\n    public static void main(String[] args) {\n        new D().print();\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "A",
+                    "B",
+                    "C",
+                    "compilation fails"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Когда класс наследуется от абстрактного класса и реализует интерфейсы с default-методами, имеющими одинаковые имена и сигнатуры, метод из класса имеет приоритет над default-методами из интерфейсов. Поэтому будет вызван метод из класса C.",
+                trapExplanation: "Ловушка в том, что многие думают, что возникнет конфликт между default-методами интерфейсов A и B. Но на самом деле метод из класса C имеет более высокий приоритет, чем любые default-методы из интерфейсов, поэтому конфликта нет, и компилятор выбирает метод из класса."
+            },
+            {
+                id: 39,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "return-traps",
+                question: "Дан код:\npublic class TryFinally {\n    public static void main(String[] args) {\n        try {\n            System.out.println(test());\n        } catch (Exception e) {\n            System.out.println(\"Caught\");\n        }\n    }\n    static int test() throws Exception {\n        try {\n            throw new Exception();\n        } finally {\n            return 42;\n        }\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "42",
+                    "Caught",
+                    "compilation fails",
+                    "runtime error"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Если в finally есть return, он не только переопределяет возвращаемое значение, но и подавляет любые исключения, выброшенные в try или catch. Поэтому исключение в try будет проигнорировано, и метод вернет 42.",
+                trapExplanation: "Это очень опасная ловушка! Многие думают, что исключение все равно будет выброшено, но на самом деле return в finally полностью подавляет исключение. Это может привести к скрытым ошибкам в программе, когда исключения исчезают без следа."
+            },
+            {
+                id: 40,
+                difficulty: "very-hard",
+                hasTrap: true,
+                trapType: "overload-traps",
+                question: "Дан код:\nclass ParameterPassing {\n    void method(int x, int y) {\n        x = x + 10;\n        y = y + 20;\n    }\n    void method(int[] arr) {\n        arr[0] = arr[0] + 10;\n        arr[1] = arr[1] + 20;\n    }\n    public static void main(String[] args) {\n        ParameterPassing test = new ParameterPassing();\n        \n        int a = 1, b = 2;\n        test.method(a, b);\n        System.out.println(a + \", \" + b);\n        \n        int[] arr = {1, 2};\n        test.method(arr);\n        System.out.println(arr[0] + \", \" + arr[1]);\n    }\n}\nЧто будет выведено в консоль?",
+                options: [
+                    "1, 2\n11, 22",
+                    "11, 22\n1, 2",
+                    "11, 22\n11, 22",
+                    "1, 2\n1, 2"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "В Java параметры примитивных типов передаются по значению, поэтому изменения внутри метода не влияют на исходные переменные. А массивы (и все объекты) передаются по ссылке (точнее, ссылка передается по значению), поэтому изменения элементов массива внутри метода влияют на исходный массив.",
+                trapExplanation: "Ловушка в том, что многие думают, что Java поддерживает передачу параметров по ссылке для всех типов. Но на самом деле в Java всегда передача по значению: для примитивов - значение само, для объектов - значение ссылки на объект. Это фундаментальное понимание работы с параметрами методов."
+            }
+        ];
+
+        // DOM элементы
+        const startScreen = document.getElementById('start-screen');
+        const testScreen = document.getElementById('test-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const timerElement = document.getElementById('timer');
+        const progressFill = document.getElementById('progress-fill');
+        const questionsContainer = document.getElementById('questions-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const resultMessage = document.getElementById('result-message');
+        const correctCountElement = document.getElementById('correct-count');
+        const trapCountElement = document.getElementById('trap-count');
+        const avoidedTrapsElement = document.getElementById('avoided-traps');
+        const successRateElement = document.getElementById('success-rate');
+        const staticTrapsElement = document.getElementById('static-traps');
+        const overloadTrapsElement = document.getElementById('overload-traps');
+        const returnTrapsElement = document.getElementById('return-traps');
+        const scopeTrapsElement = document.getElementById('scope-traps');
+        const interfaceTrapsElement = document.getElementById('interface-traps');
+        const answersDetailsContainer = document.getElementById('answers-details-container');
+
+        // Переменные для теста
+        let shuffledQuestions = [];
+        let timer;
+        let timeLeft = 50 * 60; // 50 минут в секундах
+        let userAnswers = {};
+        let testActive = false;
+        let questionOrderMap = {};
+
+        // Статистика по ловушкам
+        let trapStats = {
+            totalTraps: 0,
+            caughtTraps: 0,
+            avoidedTraps: 0,
+            staticTraps: { total: 0, caught: 0 },
+            overloadTraps: { total: 0, caught: 0 },
+            returnTraps: { total: 0, caught: 0 },
+            scopeTraps: { total: 0, caught: 0 },
+            interfaceTraps: { total: 0, caught: 0 }
+        };
+
+        // Инициализация навигации по табам
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                const tabName = this.getAttribute('data-tab');
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+            });
+        });
+
+        // Начало теста
+        document.getElementById('start-btn').addEventListener('click', startTest);
+        document.getElementById('restart-btn').addEventListener('click', restartTest);
+
+        // Завершение теста
+        submitBtn.addEventListener('click', finishTest);
+
+        function startTest() {
+            // Сбрасываем таймер
+            timeLeft = 50 * 60;
+            
+            // Перемешиваем вопросы
+            shuffledQuestions = [...testQuestions].sort(() => Math.random() - 0.5);
+            
+            // Создаем карту порядка вопросов
+            shuffledQuestions.forEach((question, index) => {
+                questionOrderMap[question.id] = index + 1;
+            });
+            
+            // Перемешиваем варианты ответов для каждого вопроса
+            shuffledQuestions.forEach(question => {
+                // Создаем массив индексов для перемешивания
+                question.optionOrder = [...Array(question.options.length).keys()].sort(() => Math.random() - 0.5);
+                question.shuffledOptions = question.optionOrder.map(index => question.options[index]);
+            });
+            
+            // Инициализируем ответы пользователя
+            userAnswers = {};
+            shuffledQuestions.forEach(question => {
+                userAnswers[question.id] = question.type === 'multiple' ? [] : null;
+            });
+            
+            // Сбрасываем статистику по ловушкам
+            trapStats = {
+                totalTraps: 0,
+                caughtTraps: 0,
+                avoidedTraps: 0,
+                staticTraps: { total: 0, caught: 0 },
+                overloadTraps: { total: 0, caught: 0 },
+                returnTraps: { total: 0, caught: 0 },
+                scopeTraps: { total: 0, caught: 0 },
+                interfaceTraps: { total: 0, caught: 0 }
+            };
+            
+            // Считаем общее количество ловушек
+            shuffledQuestions.forEach(question => {
+                if (question.hasTrap) {
+                    trapStats.totalTraps++;
+                    switch(question.trapType) {
+                        case 'static-traps': trapStats.staticTraps.total++; break;
+                        case 'overload-traps': trapStats.overloadTraps.total++; break;
+                        case 'return-traps': trapStats.returnTraps.total++; break;
+                        case 'scope-traps': trapStats.scopeTraps.total++; break;
+                        case 'interface-traps': trapStats.interfaceTraps.total++; break;
+                    }
+                }
+            });
+            
+            // Отображаем вопросы
+            renderQuestions();
+            
+            // Скрываем начальный экран и показываем тест
+            startScreen.classList.add('hidden');
+            testScreen.classList.remove('hidden');
+            
+            // Запускаем таймер
+            startTimer();
+            updateTimerDisplay();
+            
+            testActive = true;
+        }
+
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            
+            shuffledQuestions.forEach((question, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-container';
+                
+                // Определяем значок сложности
+                let difficultyBadge = '';
+                let trapIndicator = '';
+                switch(question.difficulty) {
+                    case 'easy':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-easy">Легкий</span>';
+                        break;
+                    case 'medium':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-medium">Средний</span>';
+                        break;
+                    case 'hard':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-hard">Сложный</span>';
+                        break;
+                    case 'very-hard':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-very-hard">Очень сложный</span>';
+                        break;
+                }
+                
+                if (question.hasTrap) {
+                    trapIndicator = '<div class="trap-indicator">!</div>';
+                }
+                
+                questionElement.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">${index + 1}</span>
+                        <span class="question-title">Вопрос</span>
+                        ${difficultyBadge}
+                        ${question.hasTrap ? `<span class="trap-badge">ЛОВУШКА</span>` : ''}
+                    </div>
+                    <div class="question-text">${question.question.replace(/\n/g, '<br>')}</div>
+                    <div class="options-container" id="options-${question.id}">
+                        ${question.shuffledOptions.map((option, i) => {
+                            return `
+                                <div class="option" data-question-id="${question.id}" data-option-index="${i}">
+                                    <span class="option-letter">${String.fromCharCode(97 + i)}</span>
+                                    <span class="option-text">${option}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="correct-answer-indicator" id="correct-answer-${question.id}">
+                        Правильный ответ: ${getCorrectAnswersText(question)}
+                    </div>
+                    ${trapIndicator}
+                `;
+                
+                questionsContainer.appendChild(questionElement);
+                
+                // Добавляем обработчики событий для вариантов ответов
+                const options = questionElement.querySelectorAll('.option');
+                options.forEach(option => {
+                    option.addEventListener('click', () => handleOptionClick(question, option));
+                });
+            });
+        }
+
+        function handleOptionClick(question, optionElement) {
+            const questionId = parseInt(optionElement.getAttribute('data-question-id'));
+            const optionIndex = parseInt(optionElement.getAttribute('data-option-index'));
+            
+            // Находим оригинальный индекс варианта
+            const originalIndex = question.optionOrder[optionIndex];
+            
+            if (question.type === 'single') {
+                // Для одиночного выбора: снимаем выделение со всех и выбираем текущий
+                const optionsContainer = document.getElementById(`options-${questionId}`);
+                optionsContainer.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                optionElement.classList.add('selected');
+                userAnswers[questionId] = originalIndex;
+            } else {
+                // Для множественного выбора: переключаем выделение
+                if (optionElement.classList.contains('selected')) {
+                    optionElement.classList.remove('selected');
+                    const index = userAnswers[question.id].indexOf(originalIndex);
+                    if (index > -1) {
+                        userAnswers[question.id].splice(index, 1);
+                    }
+                } else {
+                    optionElement.classList.add('selected');
+                    userAnswers[question.id].push(originalIndex);
+                }
+            }
+        }
+
+        function getCorrectAnswersText(question) {
+            if (question.type === 'single') {
+                const index = question.correctAnswers[0];
+                const letter = String.fromCharCode(97 + question.optionOrder.indexOf(index));
+                return `${letter}) ${question.options[index]}`;
+            } else {
+                return question.correctAnswers.map(index => {
+                    const letter = String.fromCharCode(97 + question.optionOrder.indexOf(index));
+                    return `${letter}) ${question.options[index]}`;
+                }).join(', ');
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timer); // Очищаем любой существующий таймер
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    finishTest();
+                    return;
+                }
+                
+                updateTimerDisplay();
+                
+                // Обновляем прогресс бар
+                const totalTime = 50 * 60;
+                const progress = ((totalTime - timeLeft) / totalTime) * 100;
+                progressFill.style.width = `${progress}%`;
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `Время: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function finishTest() {
+            if (!testActive) return;
+            
+            clearInterval(timer);
+            testActive = false;
+            
+            // Показываем результаты
+            testScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            // Вычисляем результаты
+            calculateResults();
+            
+            // Отображаем детали ответов
+            renderAnswerDetails();
+            
+            // Обновляем статистику по ловушкам
+            updateTrapStats();
+        }
+
+        function calculateResults() {
+            let correctCount = 0;
+            
+            shuffledQuestions.forEach(question => {
+                let isCorrect = false;
+                
+                if (question.type === 'single') {
+                    isCorrect = userAnswers[question.id] !== null && 
+                               question.correctAnswers.includes(userAnswers[question.id]);
+                } else {
+                    // Проверяем множественный выбор
+                    const userSelection = userAnswers[question.id].sort();
+                    const correctSelection = [...question.correctAnswers].sort();
+                    
+                    if (userSelection.length === correctSelection.length) {
+                        isCorrect = userSelection.every((val, index) => val === correctSelection[index]);
+                    }
+                }
+                
+                // Проверяем попали ли в ловушку
+                if (question.hasTrap) {
+                    const wasCorrect = isCorrect;
+                    const hadTrapAnswer = question.options.some((option, index) => 
+                        question.correctAnswers.includes(index) && option.toLowerCase().includes('compilation fails')
+                    );
+                    
+                    if (!wasCorrect && hadTrapAnswer) {
+                        trapStats.caughtTraps++;
+                    } else if (wasCorrect && hadTrapAnswer) {
+                        trapStats.avoidedTraps++;
+                    }
+                }
+                
+                if (isCorrect) {
+                    correctCount++;
+                }
+            });
+            
+            // Отображаем результаты
+            scoreDisplay.textContent = `${correctCount}/40`;
+            if (correctCount >= 35) {
+                scoreDisplay.className = 'score passed';
+            } else if (correctCount >= 28) {
+                scoreDisplay.className = 'score passed warning';
+            } else if (correctCount >= 20) {
+                scoreDisplay.className = 'score failed warning';
+            } else {
+                scoreDisplay.className = 'score failed';
+            }
+            
+            // Сообщение о результате
+            if (correctCount >= 35) {
+                resultMessage.textContent = 'Отличный результат! Вы мастерски избегали ловушек Java!';
+                resultMessage.style.color = '#27ae60';
+                resultMessage.style.fontWeight = 'bold';
+            } else if (correctCount >= 28) {
+                resultMessage.textContent = 'Хороший результат! Вы уверенно ориентируетесь в подводных камнях Java.';
+                resultMessage.style.color = '#2980b9';
+                resultMessage.style.fontWeight = 'bold';
+            } else if (correctCount >= 20) {
+                resultMessage.textContent = 'Удовлетворительный результат. Рекомендуется углубленно изучить ловушки методов в Java.';
+                resultMessage.style.color = '#e67e22';
+                resultMessage.style.fontWeight = 'bold';
+            } else {
+                resultMessage.textContent = 'Плохой результат. Вам необходимо серьезно изучить особенности работы с методами в Java.';
+                resultMessage.style.color = '#e74c3c';
+                resultMessage.style.fontWeight = 'bold';
+            }
+            
+            correctCountElement.textContent = `${correctCount}`;
+            trapCountElement.textContent = `${trapStats.caughtTraps}`;
+            avoidedTrapsElement.textContent = `${trapStats.avoidedTraps}`;
+            
+            const successRate = Math.round((correctCount / 40) * 100);
+            successRateElement.textContent = `${successRate}%`;
+            successRateElement.style.color = successRate >= 70 ? '#27ae60' : (successRate >= 50 ? '#f39c12' : '#e74c3c');
+            successRateElement.style.fontWeight = 'bold';
+        }
+
+        function updateTrapStats() {
+            staticTrapsElement.textContent = `${trapStats.staticTraps.caught}/${trapStats.staticTraps.total}`;
+            overloadTrapsElement.textContent = `${trapStats.overloadTraps.caught}/${trapStats.overloadTraps.total}`;
+            returnTrapsElement.textContent = `${trapStats.returnTraps.caught}/${trapStats.returnTraps.total}`;
+            scopeTrapsElement.textContent = `${trapStats.scopeTraps.caught}/${trapStats.scopeTraps.total}`;
+            interfaceTrapsElement.textContent = `${trapStats.interfaceTraps.caught}/${trapStats.interfaceTraps.total}`;
+        }
+
+        function renderAnswerDetails() {
+            answersDetailsContainer.innerHTML = '';
+            
+            shuffledQuestions.forEach(question => {
+                const isCorrect = checkAnswerCorrectness(question);
+                const questionElement = document.createElement('div');
+                questionElement.className = `answer-detail ${isCorrect ? 'correct' : 'incorrect'}`;
+                
+                // Находим порядковый номер вопроса в перемешанном списке
+                const questionNumber = questionOrderMap[question.id];
+                
+                // Определяем сложность вопроса
+                let difficultyBadge = '';
+                switch(question.difficulty) {
+                    case 'easy':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-easy">Легкий</span>';
+                        break;
+                    case 'medium':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-medium">Средний</span>';
+                        break;
+                    case 'hard':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-hard">Сложный</span>';
+                        break;
+                    case 'very-hard':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-very-hard">Очень сложный</span>';
+                        break;
+                }
+                
+                // Определяем, был ли это ловушечный вопрос
+                let trapBadge = '';
+                if (question.hasTrap) {
+                    trapBadge = '<span class="trap-badge">ЛОВУШКА</span>';
+                }
+                
+                // Формируем текст с вариантами ответа
+                let optionsHTML = '';
+                question.shuffledOptions.forEach((option, i) => {
+                    const originalIndex = question.optionOrder[i];
+                    const isUserSelected = question.type === 'single' 
+                        ? userAnswers[question.id] === originalIndex 
+                        : userAnswers[question.id].includes(originalIndex);
+                    const isCorrectOption = question.correctAnswers.includes(originalIndex);
+                    const optionClass = isUserSelected ? (isCorrectOption ? 'correct' : 'incorrect') : '';
+                    
+                    optionsHTML += `
+                        <div class="option ${optionClass}">
+                            <span class="option-letter">${String.fromCharCode(97 + i)}</span>
+                            <span class="option-text">${option}</span>
+                        </div>
+                    `;
+                });
+                
+                // Формируем текст пользовательского ответа
+                let userAnswerText = 'Не отвечен';
+                if (question.type === 'single' && userAnswers[question.id] !== null) {
+                    const selectedIndex = userAnswers[question.id];
+                    const shuffledIndex = question.optionOrder.indexOf(selectedIndex);
+                    if (shuffledIndex !== -1) {
+                        const letter = String.fromCharCode(97 + shuffledIndex);
+                        userAnswerText = `${letter}) ${question.options[selectedIndex]}`;
+                    }
+                } else if (question.type === 'multiple' && userAnswers[question.id].length > 0) {
+                    userAnswerText = userAnswers[question.id].map(index => {
+                        const shuffledIndex = question.optionOrder.indexOf(index);
+                        const letter = String.fromCharCode(97 + shuffledIndex);
+                        return `${letter}) ${question.options[index]}`;
+                    }).join(', ');
+                }
+                
+                // Формируем текст правильного ответа
+                let correctAnswerText = '';
+                if (question.type === 'single') {
+                    const correctIndex = question.correctAnswers[0];
+                    const shuffledIndex = question.optionOrder.indexOf(correctIndex);
+                    const letter = String.fromCharCode(97 + shuffledIndex);
+                    correctAnswerText = `${letter}) ${question.options[correctIndex]}`;
+                } else {
+                    correctAnswerText = question.correctAnswers.map(index => {
+                        const shuffledIndex = question.optionOrder.indexOf(index);
+                        const letter = String.fromCharCode(97 + shuffledIndex);
+                        return `${letter}) ${question.options[index]}`;
+                    }).join(', ');
+                }
+                
+                let explanationHTML = question.explanation ? `<div class="explanation">${question.explanation}</div>` : '';
+                
+                if (question.hasTrap && question.trapExplanation) {
+                    explanationHTML += `<div class="explanation trap-explanation">${question.trapExplanation}</div>`;
+                }
+                
+                questionElement.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">${questionNumber}</span>
+                        <span class="question-title">Вопрос</span>
+                        ${difficultyBadge}
+                        ${trapBadge}
+                    </div>
+                    <div class="question-text">${question.question.replace(/\n/g, '<br>')}</div>
+                    <div class="options-container">
+                        ${optionsHTML}
+                    </div>
+                    <div class="user-answer">Ваш ответ: ${userAnswerText}</div>
+                    <div class="correct-answer">Правильный ответ: ${correctAnswerText}</div>
+                    ${explanationHTML}
+                `;
+                
+                answersDetailsContainer.appendChild(questionElement);
+            });
+        }
+
+        function checkAnswerCorrectness(question) {
+            if (question.type === 'single') {
+                return userAnswers[question.id] !== null && 
+                       question.correctAnswers.includes(userAnswers[question.id]);
+            } else {
+                const userSelection = userAnswers[question.id].sort();
+                const correctSelection = [...question.correctAnswers].sort();
+                
+                if (userSelection.length !== correctSelection.length) {
+                    return false;
+                }
+                
+                return userSelection.every((val, index) => val === correctSelection[index]);
+            }
+        }
+
+        function restartTest() {
+            // Сбрасываем все состояния
+            timeLeft = 50 * 60;
+            clearInterval(timer);
+            testActive = false;
+            
+            // Скрываем экран результатов и показываем начальный экран
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            
+            // Сбрасываем табы
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector('[data-tab="details"]').classList.add('active');
+            document.getElementById('details-tab').classList.add('active');
+        }
+
+        // Обработчик закрытия страницы
+        window.addEventListener('beforeunload', function (e) {
+            if (testActive) {
+                e.preventDefault();
+                e.returnValue = 'Вы уверены, что хотите покинуть страницу? Ваш прогресс будет потерян.';
+            }
+        });
+    </script>
+</body>
+</html>

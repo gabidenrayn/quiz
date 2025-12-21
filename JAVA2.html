@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест по Java - Глава 1 (Вариант 2)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+        
+        .timer-container {
+            background: #e74c3c;
+            color: white;
+            padding: 10px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            text-align: center;
+            border-radius: 5px;
+            margin: 15px 0;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        
+        .question-container {
+            padding: 20px;
+            margin: 15px;
+            border-radius: 8px;
+            background: #f9f9f9;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .question-container:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            margin: 10px 0;
+            color: #2c3e50;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+        
+        .options-container {
+            margin: 15px 0 20px 20px;
+        }
+        
+        .option {
+            margin: 8px 0;
+            padding: 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            border-color: #3498db;
+            background: #f1f9ff;
+        }
+        
+        .option.selected {
+            border-color: #3498db;
+            background: #e3f2fd;
+            box-shadow: 0 0 0 2px #3498db;
+        }
+        
+        .option.correct {
+            border-color: #2ecc71;
+            background: #e8f5e9;
+        }
+        
+        .option.incorrect {
+            border-color: #e74c3c;
+            background: #ffebee;
+        }
+        
+        .option-letter {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            margin-right: 10px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .option.correct .option-letter {
+            background: #2ecc71;
+        }
+        
+        .option.incorrect .option-letter {
+            background: #e74c3c;
+        }
+        
+        .option-text {
+            flex-grow: 1;
+        }
+        
+        .correct-answer-indicator {
+            color: #2ecc71;
+            font-weight: bold;
+            margin-top: 10px;
+            padding: 8px;
+            background: #e8f5e9;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background: #3498db;
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .difficulty-very-hard {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 3px rgba(0,0,0,0.15);
+        }
+        
+        .start-btn {
+            background: linear-gradient(to right, #28a745, #20c997);
+            color: white;
+        }
+        
+        .start-btn:hover {
+            background: linear-gradient(to right, #218639, #1ba87e);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, #007bff, #00d2ff);
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background: linear-gradient(to right, #0062cc, #00a8cc);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        
+        .results-container {
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+        }
+        
+        .score.passed {
+            color: #2ecc71;
+        }
+        
+        .score.failed {
+            color: #e74c3c;
+        }
+        
+        .result-details {
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 15px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            margin: 20px 0;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+        
+        .nav-tab.active {
+            background: white;
+            border-bottom: 2px solid #3498db;
+            position: relative;
+            bottom: -1px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .answer-detail {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        .answer-detail.correct {
+            border-left-color: #2ecc71;
+            background: #e8f5e9;
+        }
+        
+        .answer-detail.incorrect {
+            border-left-color: #e74c3c;
+            background: #ffebee;
+        }
+        
+        .user-answer {
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .correct-answer {
+            color: #2ecc71;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .explanation {
+            margin-top: 8px;
+            color: #2c3e50;
+            font-style: italic;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-text {
+                font-size: 1rem;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                width: 100%;
+                margin-bottom: 5px;
+                border-radius: 5px;
+                text-align: center;
+            }
+            
+            .nav-tab.active {
+                bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Тест по Java - Глава 1 (Вариант 2)</h1>
+            <p>Проверьте свои знания основ Java</p>
+        </header>
+        
+        <div id="start-screen">
+            <div class="instructions">
+                <h2>Инструкция</h2>
+                <p>В тесте 40 вопросов разного уровня сложности. На выполнение теста дается 50 минут.</p>
+                <p>Вопросы и варианты ответов каждый раз генерируются в случайном порядке.</p>
+                <p>Некоторые вопросы могут иметь несколько правильных ответов. Обращайте внимание на указания в вопросах.</p>
+                <p>После завершения теста или истечения времени вы увидите свои результаты и правильные ответы.</p>
+            </div>
+            
+            <div class="controls">
+                <button class="start-btn" id="start-btn">Начать тест</button>
+            </div>
+        </div>
+        
+        <div id="test-screen" class="hidden">
+            <div class="timer-container" id="timer">Время: 50:00</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            
+            <div id="questions-container"></div>
+            
+            <div class="controls">
+                <button class="submit-btn" id="submit-btn">Завершить тест</button>
+            </div>
+        </div>
+        
+        <div id="results-screen" class="hidden">
+            <div class="results-container">
+                <h2>Результаты теста</h2>
+                <div class="score" id="score-display">0/40</div>
+                <p id="result-message"></p>
+                
+                <div class="nav-tabs">
+                    <div class="nav-tab active" data-tab="summary">Сводка</div>
+                    <div class="nav-tab" data-tab="details">Детали ответов</div>
+                </div>
+                
+                <div id="summary-tab" class="tab-content active">
+                    <div class="result-details">
+                        <h3>Статистика по сложности:</h3>
+                        <div class="result-row">
+                            <span>Легкие вопросы:</span>
+                            <span id="easy-stats">0/5</span>
+                        </div>
+                        <div class="result-row">
+                            <span>Средние вопросы:</span>
+                            <span id="medium-stats">0/20</span>
+                        </div>
+                        <div class="result-row">
+                            <span>Средне-сложные вопросы:</span>
+                            <span id="hard-stats">0/10</span>
+                        </div>
+                        <div class="result-row">
+                            <span>Сложные вопросы:</span>
+                            <span id="very-hard-stats">0/5</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="details-tab" class="tab-content">
+                    <h3>Детали ответов</h3>
+                    <div id="answers-details-container"></div>
+                </div>
+                
+                <div class="controls">
+                    <button class="start-btn" id="restart-btn">Пройти тест еще раз</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные теста - Вариант 2 по главе 1
+        const testQuestions = [
+            // Легкие вопросы (5)
+            {
+                id: 1,
+                difficulty: "easy",
+                question: "Какой тип данных в Java используется для хранения целых чисел?",
+                options: [
+                    "float",
+                    "int",
+                    "boolean",
+                    "char"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Тип int используется для хранения целых чисел в Java. Другие варианты: float - для чисел с плавающей точкой, boolean - для логических значений, char - для символов."
+            },
+            {
+                id: 2,
+                difficulty: "easy",
+                question: "Что будет выведено в консоль при выполнении следующего кода?\npublic class Test {\n    public static void main(String[] args) {\n        System.out.println(\"Hello World\");\n    }\n}",
+                options: [
+                    "Hello",
+                    "World",
+                    "Hello World",
+                    "Ничего"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Код выведет в консоль строку \"Hello World\", так как это значение находится внутри метода println()."
+            },
+            {
+                id: 3,
+                difficulty: "easy",
+                question: "Какой класс содержит метод main() для запуска Java приложения?",
+                options: [
+                    "System",
+                    "String",
+                    "Main",
+                    "Любой класс с методом main()"
+                ],
+                correctAnswers: [3],
+                type: "single",
+                explanation: "В Java точкой входа в программу является метод main(), который может находиться в любом классе. JVM ищет метод main() с соответствующей сигнатурой при запуске программы."
+            },
+            {
+                id: 4,
+                difficulty: "easy",
+                question: "Какие из следующих утверждений о Java верны? (выбрать два)",
+                options: [
+                    "Java - это компилируемый язык",
+                    "Java - это интерпретируемый язык",
+                    "Java код компилируется в машинный код",
+                    "Java код компилируется в байт-код"
+                ],
+                correctAnswers: [0, 3],
+                type: "multiple",
+                explanation: "Java является компилируемым языком, но код компилируется не в машинный код, а в байт-код, который затем интерпретируется JVM. Поэтому правильными являются утверждения о том, что Java - компилируемый язык и что код компилируется в байт-код."
+            },
+            {
+                id: 5,
+                difficulty: "easy",
+                question: "Какой метод используется для вывода текста в консоль с переходом на новую строку?",
+                options: [
+                    "System.out.print()",
+                    "System.out.println()",
+                    "System.out.printf()",
+                    "Console.write()"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Метод System.out.println() выводит текст в консоль и добавляет символ новой строки в конце, что приводит к переходу на следующую строку."
+            },
+
+            // Средние вопросы (20)
+            {
+                id: 6,
+                difficulty: "medium",
+                question: "Какой результат будет выведен при выполнении следующего кода?\nint x = 5;\nSystem.out.println(x++);",
+                options: [
+                    "4",
+                    "5",
+                    "6",
+                    "Ошибка компиляции"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Оператор x++ работает как постинкремент: сначала возвращается текущее значение x (5), а затем x увеличивается на 1. Поэтому будет выведено 5."
+            },
+            {
+                id: 7,
+                difficulty: "medium",
+                question: "Какой оператор используется для логического И в Java?",
+                options: [
+                    "&",
+                    "&&",
+                    "AND",
+                    "and"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Для логического И в Java используется оператор &&. Оператор & также существует, но это побитовое И, а не логическое."
+            },
+            {
+                id: 8,
+                difficulty: "medium",
+                question: "Какой модификатор доступа позволяет доступ к методу или полю только внутри класса?",
+                options: [
+                    "public",
+                    "protected",
+                    "default (package-private)",
+                    "private"
+                ],
+                correctAnswers: [3],
+                type: "single",
+                explanation: "Модификатор private ограничивает доступ к методу или полю только в пределах того класса, где они объявлены."
+            },
+            {
+                id: 9,
+                difficulty: "medium",
+                question: "Какое ключевое слово используется для создания константы в Java?",
+                options: [
+                    "const",
+                    "constant",
+                    "static",
+                    "final"
+                ],
+                correctAnswers: [3],
+                type: "single",
+                explanation: "Ключевое слово final используется для создания констант в Java. После инициализации значение переменной с модификатором final нельзя изменить."
+            },
+            {
+                id: 10,
+                difficulty: "medium",
+                question: "Какой результат будет выведен при выполнении следующего кода?\nString s = \"Java\";\nSystem.out.println(s.charAt(1));",
+                options: [
+                    "J",
+                    "a",
+                    "v",
+                    "Ошибка индекса"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Метод charAt() возвращает символ по указанному индексу. Индексация начинается с 0, поэтому charAt(1) вернет второй символ строки \"Java\", то есть 'a'."
+            },
+            {
+                id: 11,
+                difficulty: "medium",
+                question: "Какой тип данных в Java является примитивным?",
+                options: [
+                    "String",
+                    "Integer",
+                    "boolean",
+                    "Object"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "boolean - это примитивный тип данных в Java. Остальные варианты являются ссылочными типами (классами)."
+            },
+            {
+                id: 12,
+                difficulty: "medium",
+                question: "Что такое JVM?",
+                options: [
+                    "Это компилятор Java кода",
+                    "Это виртуальная машина, выполняющая байт-код Java",
+                    "Это набор стандартных библиотек Java",
+                    "Это операционная система для Java приложений"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "JVM (Java Virtual Machine) - это виртуальная машина, которая интерпретирует и выполняет байт-код Java-программ. JVM обеспечивает платформонезависимость Java."
+            },
+            {
+                id: 13,
+                difficulty: "medium",
+                question: "Какое расширение имеют скомпилированные Java файлы?",
+                options: [
+                    ".java",
+                    ".class",
+                    ".jar",
+                    ".exe"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Скомпилированные Java файлы имеют расширение .class. Исходные файлы имеют расширение .java, а .jar используется для архивов с Java классами."
+            },
+            {
+                id: 14,
+                difficulty: "medium",
+                question: "Что будет результатом выполнения следующего кода?\nint a = 10;\nint b = 3;\nSystem.out.println(a / b);",
+                options: [
+                    "3.333",
+                    "3",
+                    "3.0",
+                    "Ошибка компиляции"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "При делении двух целых чисел результат также будет целым числом. Дробная часть отбрасывается, поэтому 10 / 3 = 3."
+            },
+            {
+                id: 15,
+                difficulty: "medium",
+                question: "Какой метод вызывается при запуске Java программы?",
+                options: [
+                    "init()",
+                    "start()",
+                    "main()",
+                    "run()"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Метод main() является точкой входа в Java-программу. При запуске программы JVM ищет и вызывает метод public static void main(String[] args)."
+            },
+            {
+                id: 16,
+                difficulty: "medium",
+                question: "Что означает ключевое слово static применительно к методу?",
+                options: [
+                    "Метод принадлежит экземпляру класса",
+                    "Метод принадлежит классу, а не экземпляру",
+                    "Метод не может быть изменен",
+                    "Метод выполняется в отдельном потоке"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Метод, объявленный со словом static, принадлежит классу, а не экземпляру класса. Такой метод можно вызывать без создания объекта класса."
+            },
+            {
+                id: 17,
+                difficulty: "medium",
+                question: "Какой результат будет выведен при выполнении следующего кода?\nboolean flag = true;\nif (flag) {\n    System.out.print(\"A\");\n} else {\n    System.out.print(\"B\");\n}\nSystem.out.print(\"C\");",
+                options: [
+                    "A",
+                    "B",
+                    "AC",
+                    "BC"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Условие if истинно, поэтому будет выведено \"A\", а затем после if будет выведено \"C\", в результате получится \"AC\"."
+            },
+            {
+                id: 18,
+                difficulty: "medium",
+                question: "Какой из следующих циклов в Java не существует?",
+                options: [
+                    "for",
+                    "while",
+                    "do-while",
+                    "repeat-until"
+                ],
+                correctAnswers: [3],
+                type: "single",
+                explanation: "В Java нет цикла repeat-until. Есть циклы for, while и do-while."
+            },
+            {
+                id: 19,
+                difficulty: "medium",
+                question: "Что будет результатом выполнения следующего кода?\nint[] arr = new int[5];\nSystem.out.println(arr.length);",
+                options: [
+                    "0",
+                    "4",
+                    "5",
+                    "Ошибка компиляции"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Массив arr создан размером 5. Свойство length возвращает количество элементов в массиве, поэтому будет выведено 5."
+            },
+            {
+                id: 20,
+                difficulty: "medium",
+                question: "Как объявить массив строк в Java?",
+                options: [
+                    "String array = new String[5];",
+                    "String[] array = new String[5];",
+                    "array String[5];",
+                    "String array[5];"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Правильный способ объявления массива строк в Java — String[] array = new String[5];. Это создаст массив на 5 элементов, каждый из которых может хранить строку."
+            },
+            {
+                id: 21,
+                difficulty: "medium",
+                question: "Какой класс используется для работы со строками в Java?",
+                options: [
+                    "StringBuffer",
+                    "StringBuilder",
+                    "String",
+                    "Все перечисленные"
+                ],
+                correctAnswers: [3],
+                type: "single",
+                explanation: "В Java для работы со строками используются все перечисленные классы: String для неизменяемых строк, StringBuffer и StringBuilder для изменяемых строк (StringBuffer потокобезопасен, StringBuilder нет)."
+            },
+            {
+                id: 22,
+                difficulty: "medium",
+                question: "Какое значение примет переменная i после выполнения цикла?\nint i = 0;\nfor (; i < 5; i++) {\n    if (i == 3) break;\n}",
+                options: [
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Цикл прервется при i = 3 из-за оператора break, поэтому после выполнения цикла значение i будет равно 3."
+            },
+            {
+                id: 23,
+                difficulty: "medium",
+                question: "Что будет результатом выполнения следующего кода?\nSystem.out.println(\"2\" + 2);",
+                options: [
+                    "4",
+                    "22",
+                    "2+2",
+                    "Ошибка компиляции"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Операция \"+\" для строки и числа приводит к конкатенации (соединению) строк. Сначала число 2 преобразуется в строку \"2\", затем строки объединяются: \"2\" + \"2\" = \"22\"."
+            },
+            {
+                id: 24,
+                difficulty: "medium",
+                question: "Какой модификатор доступа используется по умолчанию в Java?",
+                options: [
+                    "private",
+                    "public",
+                    "protected",
+                    "package-private (default)"
+                ],
+                correctAnswers: [3],
+                type: "single",
+                explanation: "Если модификатор доступа не указан явно, используется модификатор по умолчанию (package-private), который позволяет доступ к элементу только внутри пакета, где он объявлен."
+            },
+            {
+                id: 25,
+                difficulty: "medium",
+                question: "Что такое garbage collection в Java?",
+                options: [
+                    "Это процесс удаления временных файлов",
+                    "Это процесс автоматического освобождения памяти от неиспользуемых объектов",
+                    "Это процесс очистки диска от старых файлов",
+                    "Это процесс оптимизации кода компилятором"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Garbage collection (сборка мусора) - это механизм автоматического управления памятью в Java, который находит и освобождает память, занимаемую объектами, на которые больше нет ссылок."
+            },
+
+            // Средне-сложные вопросы (10)
+            {
+                id: 26,
+                difficulty: "hard",
+                question: "Что такое класс в Java?",
+                options: [
+                    "Это примитивный тип данных",
+                    "Это шаблон для создания объектов",
+                    "Это метод, создающий объекты",
+                    "Это переменная, хранящая данные"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Класс в Java - это шаблон или прототип для создания объектов определенного типа, который определяет их состояние (поля) и поведение (методы)."
+            },
+            {
+                id: 27,
+                difficulty: "hard",
+                question: "Что такое интерфейс в Java?",
+                options: [
+                    "Это класс, содержащий только статические методы",
+                    "Это спецификация методов, которые должен реализовать класс",
+                    "Это графический пользовательский интерфейс программы",
+                    "Это механизм для работы с базами данных"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Интерфейс в Java - это абстрактный тип, описывающий поведение (методы), которые должны реализовывать классы. Интерфейсы содержат только абстрактные методы (до Java 8), а также могут содержать default и static методы (начиная с Java 8)."
+            },
+            {
+                id: 28,
+                difficulty: "hard",
+                question: "Что будет результатом выполнения следующего кода?\ntry {\n    int x = 10 / 0;\n} catch (ArithmeticException e) {\n    System.out.print(\"A\");\n} finally {\n    System.out.print(\"B\");\n}",
+                options: [
+                    "A",
+                    "B",
+                    "AB",
+                    "BA",
+                    "Ошибка компиляции"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "При делении на ноль генерируется ArithmeticException, который перехватывается в блоке catch, поэтому выводится \"A\". Блок finally выполняется всегда, независимо от того, было ли исключение, поэтому выводится \"B\". Результат: \"AB\"."
+            },
+            {
+                id: 29,
+                difficulty: "hard",
+                question: "Какой принцип ООП подразумевает сокрытие деталей реализации и предоставление интерфейса для взаимодействия?",
+                options: [
+                    "Наследование",
+                    "Полиморфизм",
+                    "Инкапсуляция",
+                    "Абстракция"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Инкапсуляция - это принцип ООП, который заключается в объединении данных и методов, работающих с этими данными, в одном объекте, и контроле доступа к данным с помощью модификаторов доступа."
+            },
+            {
+                id: 30,
+                difficulty: "hard",
+                question: "Что означает ключевое слово final применительно к классу?",
+                options: [
+                    "Класс не может быть инстанцирован",
+                    "Класс не может быть унаследован",
+                    "Все методы класса являются final",
+                    "Все поля класса являются константами"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Класс, объявленный с модификатором final, не может быть унаследован другими классами. Это запрещает создание подклассов для данного класса."
+            },
+            {
+                id: 31,
+                difficulty: "hard",
+                question: "Что будет результатом выполнения следующего кода?\nString s1 = \"Java\";\nString s2 = new String(\"Java\");\nSystem.out.println(s1 == s2);",
+                options: [
+                    "true",
+                    "false",
+                    "Ошибка компиляции",
+                    "NullPointerException"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Оператор == сравнивает ссылки, а не содержимое строк. s1 ссылается на строку в пуле строк, а s2 - на новый объект в куче. Поэтому ссылки разные, и результат будет false."
+            },
+            {
+                id: 32,
+                difficulty: "hard",
+                question: "Какой принцип ООП позволяет создавать новые классы на основе существующих?",
+                options: [
+                    "Инкапсуляция",
+                    "Наследование",
+                    "Полиморфизм",
+                    "Абстракция"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Наследование - это механизм объектно-ориентированного программирования, позволяющий создавать новый класс на основе существующего (родительского). Дочерний класс наследует поля и методы родительского класса."
+            },
+            {
+                id: 33,
+                difficulty: "hard",
+                question: "Что такое абстрактный класс в Java?",
+                options: [
+                    "Это класс, который не может быть инстанцирован и может содержать абстрактные методы",
+                    "Это класс, все методы которого объявлены как abstract",
+                    "Это класс, который может быть инстанцирован только в подклассах",
+                    "Это класс, который наследуется от java.lang.Abstract"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Абстрактный класс в Java - это класс, помеченный модификатором abstract, который не может быть инстанцирован напрямую. Он может содержать как абстрактные методы (без реализации), так и обычные методы с реализацией."
+            },
+            {
+                id: 34,
+                difficulty: "hard",
+                question: "Какой из следующих методов Object используется для сравнения объектов?",
+                options: [
+                    "compare()",
+                    "compareTo()",
+                    "equals()",
+                    "isEqual()"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Метод equals() класса Object используется для сравнения объектов на равенство по содержимому. По умолчанию он сравнивает ссылки (как оператор ==), но обычно переопределяется в подклассах для сравнения по содержимому."
+            },
+            {
+                id: 35,
+                difficulty: "hard",
+                question: "Что будет результатом выполнения следующего кода?\nclass A {\n    static {\n        System.out.print(\"A\");\n    }\n    {\n        System.out.print(\"B\");\n    }\n}\nclass B extends A {\n    static {\n        System.out.print(\"C\");\n    }\n    {\n        System.out.print(\"D\");\n    }\n}\npublic class Test {\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+                options: [
+                    "ACBD",
+                    "ABCD",
+                    "ACDB",
+                    "BACD",
+                    "CABD"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "При создании объекта класса B:\n1. Загружается класс A: выполняется его статический блок - выводится 'A'\n2. Загружается класс B: выполняется его статический блок - выводится 'C'\n3. Вызывается конструктор класса B, который неявно вызывает конструктор класса A\n4. Перед конструктором A: выполняется нестатический блок класса A - выводится 'B'\n5. Перед конструктором B: выполняется нестатический блок класса B - выводится 'D'\nРезультат: 'ACBD'"
+            },
+
+            // Сложные вопросы (5)
+            {
+                id: 36,
+                difficulty: "very-hard",
+                question: "Что такое Java Memory Model?",
+                options: [
+                    "Это модель базы данных, используемая Java",
+                    "Это формальная спецификация, описывающая взаимодействие потоков с памятью",
+                    "Это инструмент для оптимизации использования памяти в Java приложениях",
+                    "Это графическая утилита для визуализации использования памяти"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Java Memory Model (JMM) - это формальная спецификация, которая определяет, как потоки взаимодействуют через память в Java. Она определяет правила видимости изменений, сделанных одним потоком, для других потоков."
+            },
+            {
+                id: 37,
+                difficulty: "very-hard",
+                question: "Что такое happens-before relationship в контексте многопоточности Java?",
+                options: [
+                    "Это отношение между потоками, гарантирующее порядок выполнения",
+                    "Это отношение между операциями, гарантирующее видимость результатов одной операции для другой",
+                    "Это отношение между классами, определяющее порядок их загрузки",
+                    "Это отношение между методами, определяющее порядок их вызова"
+                ],
+                correctAnswers: [1],
+                type: "single",
+                explanation: "Happens-before relationship - это гарантия, что результаты операций, выполненных до определенного момента, будут видны операциям, выполняемым после этого момента. Это ключевой механизм для обеспечения согласованности памяти в многопоточных приложениях."
+            },
+            {
+                id: 38,
+                difficulty: "very-hard",
+                question: "Какой метод используется для обеспечения потокобезопасности на уровне метода в Java?",
+                options: [
+                    "volatile",
+                    "atomic",
+                    "synchronized",
+                    "threadsafe"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Ключевое слово synchronized используется для обеспечения потокобезопасности на уровне метода или блока кода. Оно гарантирует, что только один поток может выполнять синхронизированный метод или блок в один момент времени."
+            },
+            {
+                id: 39,
+                difficulty: "very-hard",
+                question: "Что такое Java Native Interface (JNI)?",
+                options: [
+                    "Это интерфейс для взаимодействия Java приложений с нативным кодом (написанным на других языках)",
+                    "Это встроенный интерфейс для работы с базами данных",
+                    "Это интерфейс для создания графического интерфейса пользователя",
+                    "Это интерфейс для работы с сетевыми соединениями"
+                ],
+                correctAnswers: [0],
+                type: "single",
+                explanation: "Java Native Interface (JNI) - это стандартный механизм, позволяющий Java-коду взаимодействовать с нативным кодом, написанным на таких языках, как C и C++. Это позволяет использовать существующие библиотеки и обеспечить высокую производительность для критических участков кода."
+            },
+            {
+                id: 40,
+                difficulty: "very-hard",
+                question: "Что такое bytecode в Java?",
+                options: [
+                    "Это исходный код программы на Java",
+                    "Это машинный код для конкретной архитектуры процессора",
+                    "Это промежуточный код, исполняемый виртуальной машиной Java",
+                    "Это оптимизированный код, генерируемый JIT-компилятором"
+                ],
+                correctAnswers: [2],
+                type: "single",
+                explanation: "Bytecode (байт-код) - это промежуточный код, генерируемый Java-компилятором (javac) из исходного кода Java. Байт-код выполняется виртуальной машиной Java (JVM), что обеспечивает платформонезависимость Java-приложений."
+            }
+        ];
+
+        // DOM элементы
+        const startScreen = document.getElementById('start-screen');
+        const testScreen = document.getElementById('test-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const timerElement = document.getElementById('timer');
+        const progressFill = document.getElementById('progress-fill');
+        const questionsContainer = document.getElementById('questions-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const resultMessage = document.getElementById('result-message');
+        const easyStats = document.getElementById('easy-stats');
+        const mediumStats = document.getElementById('medium-stats');
+        const hardStats = document.getElementById('hard-stats');
+        const veryHardStats = document.getElementById('very-hard-stats');
+        const answersDetailsContainer = document.getElementById('answers-details-container');
+
+        // Переменные для теста
+        let shuffledQuestions = [];
+        let timer;
+        let timeLeft = 50 * 60; // 50 минут в секундах
+        let userAnswers = {};
+        let testActive = false;
+        let questionOrderMap = {}; // Карта для сохранения порядка вопросов
+
+        // Инициализация навигации по табам
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                const tabName = this.getAttribute('data-tab');
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+            });
+        });
+
+        // Начало теста
+        document.getElementById('start-btn').addEventListener('click', startTest);
+        document.getElementById('restart-btn').addEventListener('click', restartTest);
+
+        // Завершение теста
+        submitBtn.addEventListener('click', finishTest);
+
+        function startTest() {
+            // Сбрасываем таймер
+            timeLeft = 50 * 60;
+            
+            // Перемешиваем вопросы
+            shuffledQuestions = [...testQuestions].sort(() => Math.random() - 0.5);
+            
+            // Создаем карту порядка вопросов
+            shuffledQuestions.forEach((question, index) => {
+                questionOrderMap[question.id] = index + 1;
+            });
+            
+            // Перемешиваем варианты ответов для каждого вопроса
+            shuffledQuestions.forEach(question => {
+                // Создаем массив индексов для перемешивания
+                question.optionOrder = [...Array(question.options.length).keys()].sort(() => Math.random() - 0.5);
+                question.shuffledOptions = question.optionOrder.map(index => question.options[index]);
+            });
+            
+            // Инициализируем ответы пользователя
+            userAnswers = {};
+            shuffledQuestions.forEach(question => {
+                userAnswers[question.id] = question.type === 'multiple' ? [] : null;
+            });
+            
+            // Отображаем вопросы
+            renderQuestions();
+            
+            // Скрываем начальный экран и показываем тест
+            startScreen.classList.add('hidden');
+            testScreen.classList.remove('hidden');
+            
+            // Запускаем таймер
+            startTimer();
+            updateTimerDisplay();
+            
+            testActive = true;
+        }
+
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            
+            shuffledQuestions.forEach((question, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-container';
+                
+                // Определяем значок сложности
+                let difficultyBadge = '';
+                switch(question.difficulty) {
+                    case 'easy':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-easy">Легкий</span>';
+                        break;
+                    case 'medium':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-medium">Средний</span>';
+                        break;
+                    case 'hard':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-hard">Сложный</span>';
+                        break;
+                    case 'very-hard':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-very-hard">Очень сложный</span>';
+                        break;
+                }
+                
+                questionElement.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">${index + 1}</span>
+                        <span class="question-title">Вопрос</span>
+                        ${difficultyBadge}
+                    </div>
+                    <div class="question-text">${question.question.replace(/\n/g, '<br>')}</div>
+                    <div class="options-container" id="options-${question.id}">
+                        ${question.shuffledOptions.map((option, i) => {
+                            return `
+                                <div class="option" data-question-id="${question.id}" data-option-index="${i}">
+                                    <span class="option-letter">${String.fromCharCode(97 + i)}</span>
+                                    <span class="option-text">${option}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="correct-answer-indicator" id="correct-answer-${question.id}">
+                        Правильный ответ: ${getCorrectAnswersText(question)}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionElement);
+                
+                // Добавляем обработчики событий для вариантов ответов
+                const options = questionElement.querySelectorAll('.option');
+                options.forEach(option => {
+                    option.addEventListener('click', () => handleOptionClick(question, option));
+                });
+            });
+        }
+
+        function handleOptionClick(question, optionElement) {
+            const questionId = parseInt(optionElement.getAttribute('data-question-id'));
+            const optionIndex = parseInt(optionElement.getAttribute('data-option-index'));
+            
+            // Находим оригинальный индекс варианта
+            const originalIndex = question.optionOrder[optionIndex];
+            
+            if (question.type === 'single') {
+                // Для одиночного выбора: снимаем выделение со всех и выбираем текущий
+                const optionsContainer = document.getElementById(`options-${questionId}`);
+                optionsContainer.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                optionElement.classList.add('selected');
+                userAnswers[questionId] = originalIndex;
+            } else {
+                // Для множественного выбора: переключаем выделение
+                if (optionElement.classList.contains('selected')) {
+                    optionElement.classList.remove('selected');
+                    const index = userAnswers[question.id].indexOf(originalIndex);
+                    if (index > -1) {
+                        userAnswers[question.id].splice(index, 1);
+                    }
+                } else {
+                    optionElement.classList.add('selected');
+                    userAnswers[question.id].push(originalIndex);
+                }
+            }
+        }
+
+        function getCorrectAnswersText(question) {
+            if (question.type === 'single') {
+                const index = question.correctAnswers[0];
+                const letter = String.fromCharCode(97 + question.optionOrder.indexOf(index));
+                return `${letter}) ${question.options[index]}`;
+            } else {
+                return question.correctAnswers.map(index => {
+                    const letter = String.fromCharCode(97 + question.optionOrder.indexOf(index));
+                    return `${letter}) ${question.options[index]}`;
+                }).join(', ');
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timer); // Очищаем любой существующий таймер
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    finishTest();
+                    return;
+                }
+                
+                updateTimerDisplay();
+                
+                // Обновляем прогресс бар
+                const totalTime = 50 * 60;
+                const progress = ((totalTime - timeLeft) / totalTime) * 100;
+                progressFill.style.width = `${progress}%`;
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `Время: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function finishTest() {
+            if (!testActive) return;
+            
+            clearInterval(timer);
+            testActive = false;
+            
+            // Показываем результаты
+            testScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            // Вычисляем результаты
+            calculateResults();
+            
+            // Отображаем детали ответов
+            renderAnswerDetails();
+        }
+
+        function calculateResults() {
+            let correctCount = 0;
+            let easyCorrect = 0, mediumCorrect = 0, hardCorrect = 0, veryHardCorrect = 0;
+            let easyTotal = 0, mediumTotal = 0, hardTotal = 0, veryHardTotal = 0;
+            
+            shuffledQuestions.forEach(question => {
+                let isCorrect = false;
+                
+                if (question.type === 'single') {
+                    isCorrect = userAnswers[question.id] !== null && 
+                               question.correctAnswers.includes(userAnswers[question.id]);
+                } else {
+                    // Проверяем множественный выбор
+                    const userSelection = userAnswers[question.id].sort();
+                    const correctSelection = [...question.correctAnswers].sort();
+                    
+                    if (userSelection.length === correctSelection.length) {
+                        isCorrect = userSelection.every((val, index) => val === correctSelection[index]);
+                    }
+                }
+                
+                // Подсчет по сложности
+                switch(question.difficulty) {
+                    case 'easy':
+                        easyTotal++;
+                        if (isCorrect) easyCorrect++;
+                        break;
+                    case 'medium':
+                        mediumTotal++;
+                        if (isCorrect) mediumCorrect++;
+                        break;
+                    case 'hard':
+                        hardTotal++;
+                        if (isCorrect) hardCorrect++;
+                        break;
+                    case 'very-hard':
+                        veryHardTotal++;
+                        if (isCorrect) veryHardCorrect++;
+                        break;
+                }
+                
+                if (isCorrect) {
+                    correctCount++;
+                }
+            });
+            
+            // Отображаем результаты
+            scoreDisplay.textContent = `${correctCount}/40`;
+            scoreDisplay.className = 'score ' + (correctCount >= 28 ? 'passed' : 'failed');
+            
+            // Сообщение о результате
+            if (correctCount >= 35) {
+                resultMessage.textContent = 'Отличный результат! Вы прекрасно знаете материал первой главы.';
+                resultMessage.style.color = '#27ae60';
+            } else if (correctCount >= 28) {
+                resultMessage.textContent = 'Хороший результат! Вы хорошо освоили материал первой главы.';
+                resultMessage.style.color = '#2980b9';
+            } else if (correctCount >= 20) {
+                resultMessage.textContent = 'Удовлетворительный результат. Рекомендуется повторить материал первой главы.';
+                resultMessage.style.color = '#e67e22';
+            } else {
+                resultMessage.textContent = 'Плохой результат. Вам необходимо серьезно изучить материал первой главы.';
+                resultMessage.style.color = '#e74c3c';
+            }
+            
+            // Статистика по сложности
+            easyStats.textContent = `${easyCorrect}/${easyTotal}`;
+            mediumStats.textContent = `${mediumCorrect}/${mediumTotal}`;
+            hardStats.textContent = `${hardCorrect}/${hardTotal}`;
+            veryHardStats.textContent = `${veryHardCorrect}/${veryHardTotal}`;
+        }
+
+        function renderAnswerDetails() {
+            answersDetailsContainer.innerHTML = '';
+            
+            shuffledQuestions.forEach(question => {
+                const isCorrect = checkAnswerCorrectness(question);
+                const questionElement = document.createElement('div');
+                questionElement.className = `answer-detail ${isCorrect ? 'correct' : 'incorrect'}`;
+                
+                // Находим порядковый номер вопроса в перемешанном списке
+                const questionNumber = questionOrderMap[question.id];
+                
+                // Определяем сложность вопроса
+                let difficultyBadge = '';
+                switch(question.difficulty) {
+                    case 'easy':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-easy">Легкий</span>';
+                        break;
+                    case 'medium':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-medium">Средний</span>';
+                        break;
+                    case 'hard':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-hard">Сложный</span>';
+                        break;
+                    case 'very-hard':
+                        difficultyBadge = '<span class="difficulty-badge difficulty-very-hard">Очень сложный</span>';
+                        break;
+                }
+                
+                // Формируем текст с вариантами ответа
+                let optionsHTML = '';
+                question.shuffledOptions.forEach((option, i) => {
+                    const originalIndex = question.optionOrder[i];
+                    const isUserSelected = question.type === 'single' 
+                        ? userAnswers[question.id] === originalIndex 
+                        : userAnswers[question.id].includes(originalIndex);
+                    const isCorrectOption = question.correctAnswers.includes(originalIndex);
+                    const optionClass = isUserSelected ? (isCorrectOption ? 'correct' : 'incorrect') : '';
+                    
+                    optionsHTML += `
+                        <div class="option ${optionClass}">
+                            <span class="option-letter">${String.fromCharCode(97 + i)}</span>
+                            <span class="option-text">${option}</span>
+                        </div>
+                    `;
+                });
+                
+                // Формируем текст пользовательского ответа
+                let userAnswerText = 'Не отвечен';
+                if (question.type === 'single' && userAnswers[question.id] !== null) {
+                    const selectedIndex = userAnswers[question.id];
+                    const shuffledIndex = question.optionOrder.indexOf(selectedIndex);
+                    if (shuffledIndex !== -1) {
+                        const letter = String.fromCharCode(97 + shuffledIndex);
+                        userAnswerText = `${letter}) ${question.options[selectedIndex]}`;
+                    }
+                } else if (question.type === 'multiple' && userAnswers[question.id].length > 0) {
+                    userAnswerText = userAnswers[question.id].map(index => {
+                        const shuffledIndex = question.optionOrder.indexOf(index);
+                        const letter = String.fromCharCode(97 + shuffledIndex);
+                        return `${letter}) ${question.options[index]}`;
+                    }).join(', ');
+                }
+                
+                // Формируем текст правильного ответа
+                let correctAnswerText = '';
+                if (question.type === 'single') {
+                    const correctIndex = question.correctAnswers[0];
+                    const shuffledIndex = question.optionOrder.indexOf(correctIndex);
+                    const letter = String.fromCharCode(97 + shuffledIndex);
+                    correctAnswerText = `${letter}) ${question.options[correctIndex]}`;
+                } else {
+                    correctAnswerText = question.correctAnswers.map(index => {
+                        const shuffledIndex = question.optionOrder.indexOf(index);
+                        const letter = String.fromCharCode(97 + shuffledIndex);
+                        return `${letter}) ${question.options[index]}`;
+                    }).join(', ');
+                }
+                
+                questionElement.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">${questionNumber}</span>
+                        <span class="question-title">Вопрос</span>
+                        ${difficultyBadge}
+                    </div>
+                    <div class="question-text">${question.question.replace(/\n/g, '<br>')}</div>
+                    <div class="options-container">
+                        ${optionsHTML}
+                    </div>
+                    <div class="user-answer">Ваш ответ: ${userAnswerText}</div>
+                    <div class="correct-answer">Правильный ответ: ${correctAnswerText}</div>
+                    ${question.explanation ? `<div class="explanation">Пояснение: ${question.explanation}</div>` : ''}
+                `;
+                
+                answersDetailsContainer.appendChild(questionElement);
+            });
+        }
+
+        function checkAnswerCorrectness(question) {
+            if (question.type === 'single') {
+                return userAnswers[question.id] !== null && 
+                       question.correctAnswers.includes(userAnswers[question.id]);
+            } else {
+                const userSelection = userAnswers[question.id].sort();
+                const correctSelection = [...question.correctAnswers].sort();
+                
+                if (userSelection.length !== correctSelection.length) {
+                    return false;
+                }
+                
+                return userSelection.every((val, index) => val === correctSelection[index]);
+            }
+        }
+
+        function restartTest() {
+            // Сбрасываем все состояния
+            timeLeft = 50 * 60;
+            clearInterval(timer);
+            testActive = false;
+            
+            // Скрываем экран результатов и показываем начальный экран
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            
+            // Сбрасываем табы
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector('[data-tab="summary"]').classList.add('active');
+            document.getElementById('summary-tab').classList.add('active');
+        }
+
+        // Обработчик закрытия страницы
+        window.addEventListener('beforeunload', function (e) {
+            if (testActive) {
+                e.preventDefault();
+                e.returnValue = 'Вы уверены, что хотите покинуть страницу? Ваш прогресс будет потерян.';
+            }
+        });
+    </script>
+</body>
+</html>
